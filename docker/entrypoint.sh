@@ -18,6 +18,16 @@ until php -r "new PDO('mysql:host=' . getenv('DB_HOST') . ';port=' . (getenv('DB
 done
 
 php artisan migrate --force
+
+# Jalankan seeder sekali saat inisialisasi awal (bisa dipaksa ulang dengan RUN_SEEDER=true)
+SEED_LOCK_FILE="storage/app/.seeded"
+if [ ! -f "$SEED_LOCK_FILE" ] || [ "$RUN_SEEDER" = "true" ]; then
+    echo "Menjalankan database seeder..."
+    php artisan db:seed --force
+    mkdir -p storage/app
+    touch "$SEED_LOCK_FILE"
+fi
+
 php artisan config:cache || true
 php artisan route:cache || true
 php artisan view:cache || true
