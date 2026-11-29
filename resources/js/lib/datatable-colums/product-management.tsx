@@ -520,7 +520,7 @@ function EditProductModal({
                                     title="Anda yakin ingin melakukan ini?"
                                     desc="Jika anda cuman menambah atau menganti attribute value itu aman. Tapi jika anda menganti attribute (menambah / mengurangi attribute) variant yang lama akan terhapus. Hal ini bisa membuat product yang sudah di order oleh customer bisa bermasalah. Jadi pastikan product / variant sudah aman untuk di ganti!"
                                 >
-                                    <Button className="w-full text-xs h-9 cursor-pointer">
+                                    <Button className="w-full cursor-pointer bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs h-9">
                                         Generate Ulang Tabel Varian
                                     </Button>
                                 </ConfirmationAlert>
