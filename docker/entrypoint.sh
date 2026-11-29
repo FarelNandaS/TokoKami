@@ -31,6 +31,7 @@ fi
 php artisan config:cache || true
 php artisan route:cache || true
 php artisan view:cache || true
+php artisan permission:cache-reset || true
 
 chown -R www-data:www-data storage bootstrap/cache
 
