@@ -1,10 +1,7 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
     # Jika sudah di-push ke Docker Hub / GHCR, bisa ganti build di atas dengan:
-    # image: ghcr.io/farelnandas/tokokami:latest
+    image: ghcr.io/farelnandas/tokokami:latest
     container_name: tokokami_app
     ports:
       - "${APP_PORT:-8080}:80"
