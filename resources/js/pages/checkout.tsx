@@ -1,20 +1,19 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
-    ChevronRight,
     ShoppingBag,
     ArrowLeft,
     CreditCard,
     QrCode,
     Banknote,
     ShieldCheck,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { useCart } from "@/hooks/use-cart";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
+import { useCart } from '@/hooks/use-cart';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 
 interface CheckoutItem {
     productId: number;
@@ -36,7 +35,7 @@ interface CheckoutPageProps {
     errors?: Record<string, string>;
 }
 
-type PaymentMethod = "bank_transfer" | "qris" | "cod";
+type PaymentMethod = 'bank_transfer' | 'qris' | 'cod';
 
 export default function CheckoutPage({
     checkoutItems = [],
@@ -45,18 +44,18 @@ export default function CheckoutPage({
 }: CheckoutPageProps) {
     const { items: localItems, clearCart } = useCart();
 
-    const [customerName, setCustomerName] = useState("");
-    const [customerEmail, setCustomerEmail] = useState("");
-    const [customerPhone, setCustomerPhone] = useState("");
-    const [shippingAddress, setShippingAddress] = useState("");
-    const [shippingCity, setShippingCity] = useState("");
-    const [shippingPostalCode, setShippingPostalCode] = useState("");
-    const [notes, setNotes] = useState("");
+    const [customerName, setCustomerName] = useState('');
+    const [customerEmail, setCustomerEmail] = useState('');
+    const [customerPhone, setCustomerPhone] = useState('');
+    const [shippingAddress, setShippingAddress] = useState('');
+    const [shippingCity, setShippingCity] = useState('');
+    const [shippingPostalCode, setShippingPostalCode] = useState('');
+    const [notes, setNotes] = useState('');
     const [paymentMethod, setPaymentMethod] =
-        useState<PaymentMethod>("bank_transfer");
+        useState<PaymentMethod>('bank_transfer');
     const [submitting, setSubmitting] = useState(false);
 
-    const lastSyncedRef = useRef<string>("");
+    const lastSyncedRef = useRef<string>('');
 
     useEffect(() => {
         const serialized = JSON.stringify(localItems);
@@ -66,21 +65,21 @@ export default function CheckoutPage({
 
         lastSyncedRef.current = serialized;
         router.get(
-            "/checkout",
+            '/checkout',
             { items: serialized },
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ["checkoutItems", "shippingCost"],
+                only: ['checkoutItems', 'shippingCost'],
             },
         );
     }, [localItems]);
 
     const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(amount);
     };
@@ -126,7 +125,7 @@ export default function CheckoutPage({
 
         setSubmitting(true);
         router.post(
-            "/checkout",
+            '/checkout',
             {
                 customer_name: customerName,
                 customer_email: customerEmail,
@@ -157,15 +156,15 @@ export default function CheckoutPage({
         <>
             <Head title="Checkout - TokoKami" />
 
-            <main className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1 space-y-6">
+            <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
                 <div className="space-y-2">
                     <div className="flex items-center justify-between gap-4">
-                        <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
                             Checkout Pesanan
                         </h1>
                         <Link
                             href="/cart"
-                            className="text-xs font-semibold text-muted-foreground hover:text-primary flex items-center gap-1"
+                            className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
                         >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             Kembali ke Keranjang
@@ -175,15 +174,15 @@ export default function CheckoutPage({
 
                 {itemsToRender.length === 0 ? (
                     <Card className="rounded-3xl border-dashed border-border bg-card/50">
-                        <CardContent className="py-16 text-center space-y-4">
-                            <div className="h-14 w-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                        <CardContent className="space-y-4 py-16 text-center">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                                 <ShoppingBag className="h-7 w-7" />
                             </div>
                             <div className="space-y-1">
-                                <h2 className="font-bold text-lg">
+                                <h2 className="text-lg font-bold">
                                     Tidak Ada Item untuk Di-checkout
                                 </h2>
-                                <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                                <p className="mx-auto max-w-sm text-xs text-muted-foreground">
                                     Tambahkan produk ke keranjang terlebih
                                     dahulu sebelum melanjutkan checkout.
                                 </p>
@@ -198,20 +197,23 @@ export default function CheckoutPage({
                 ) : (
                     <form
                         onSubmit={handleSubmit}
-                        className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+                        className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
                     >
                         {/* Form Pengiriman & Pembayaran */}
-                        <div className="lg:col-span-7 space-y-6">
+                        <div className="space-y-6 lg:col-span-7">
                             <Card className="rounded-2xl border-border bg-card shadow-sm">
-                                <CardContent className="p-6 space-y-4">
+                                <CardContent className="space-y-4 p-6">
                                     <h2 className="text-base font-black tracking-tight">
                                         Data Penerima &amp; Pengiriman
                                     </h2>
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <div className="space-y-1.5">
                                             <label className="text-xs font-semibold">
-                                                Nama Lengkap <span className="text-destructive text-lg">*</span>
+                                                Nama Lengkap{' '}
+                                                <span className="text-lg text-destructive">
+                                                    *
+                                                </span>
                                             </label>
                                             <Input
                                                 required
@@ -232,7 +234,10 @@ export default function CheckoutPage({
 
                                         <div className="space-y-1.5">
                                             <label className="text-xs font-semibold">
-                                                Nomor WhatsApp / HP <span className="text-destructive text-lg">*</span>
+                                                Nomor WhatsApp / HP{' '}
+                                                <span className="text-lg text-destructive">
+                                                    *
+                                                </span>
                                             </label>
                                             <Input
                                                 required
@@ -255,7 +260,10 @@ export default function CheckoutPage({
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-semibold">
                                             Email (untuk info order &amp; link
-                                            tracking) <span className="text-destructive text-lg">*</span>
+                                            tracking){' '}
+                                            <span className="text-lg text-destructive">
+                                                *
+                                            </span>
                                         </label>
                                         <Input
                                             type="email"
@@ -273,10 +281,13 @@ export default function CheckoutPage({
                                         )}
                                     </div>
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <div className="space-y-1.5">
                                             <label className="text-xs font-semibold">
-                                                Kota / Kabupaten <span className="text-destructive text-lg">*</span>
+                                                Kota / Kabupaten{' '}
+                                                <span className="text-lg text-destructive">
+                                                    *
+                                                </span>
                                             </label>
                                             <Input
                                                 required
@@ -313,7 +324,10 @@ export default function CheckoutPage({
 
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-semibold">
-                                            Alamat Lengkap <span className="text-destructive text-lg">*</span>
+                                            Alamat Lengkap{' '}
+                                            <span className="text-lg text-destructive">
+                                                *
+                                            </span>
                                         </label>
                                         <Textarea
                                             required
@@ -349,29 +363,29 @@ export default function CheckoutPage({
                             </Card>
 
                             <Card className="rounded-2xl border-border bg-card shadow-sm">
-                                <CardContent className="p-6 space-y-4">
+                                <CardContent className="space-y-4 p-6">
                                     <h2 className="text-base font-black tracking-tight">
                                         Metode Pembayaran
                                     </h2>
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                         {[
                                             {
-                                                id: "bank_transfer" as const,
-                                                label: "Transfer Bank",
-                                                desc: "BCA / Mandiri / BRI",
+                                                id: 'bank_transfer' as const,
+                                                label: 'Transfer Bank',
+                                                desc: 'BCA / Mandiri / BRI',
                                                 Icon: CreditCard,
                                             },
                                             {
-                                                id: "qris" as const,
-                                                label: "QRIS",
-                                                desc: "E-Wallet & M-Banking",
+                                                id: 'qris' as const,
+                                                label: 'QRIS',
+                                                desc: 'E-Wallet & M-Banking',
                                                 Icon: QrCode,
                                             },
                                             {
-                                                id: "cod" as const,
-                                                label: "COD",
-                                                desc: "Bayar di tempat",
+                                                id: 'cod' as const,
+                                                label: 'COD',
+                                                desc: 'Bayar di tempat',
                                                 Icon: Banknote,
                                             },
                                         ].map(({ id, label, desc, Icon }) => {
@@ -383,10 +397,10 @@ export default function CheckoutPage({
                                                     onClick={() =>
                                                         setPaymentMethod(id)
                                                     }
-                                                    className={`p-3.5 rounded-2xl border text-left transition-all space-y-1 ${
+                                                    className={`space-y-1 rounded-2xl border p-3.5 text-left transition-all ${
                                                         active
-                                                            ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                                                            : "border-border hover:border-primary/40"
+                                                            ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                            : 'border-border hover:border-primary/40'
                                                     }`}
                                                 >
                                                     <Icon className="h-4 w-4 text-primary" />
@@ -406,25 +420,25 @@ export default function CheckoutPage({
 
                         {/* Ringkasan Pesanan */}
                         <div className="lg:col-span-5">
-                            <Card className="rounded-2xl border-border bg-card shadow-sm sticky top-24">
-                                <CardContent className="p-6 space-y-5">
+                            <Card className="sticky top-24 rounded-2xl border-border bg-card shadow-sm">
+                                <CardContent className="space-y-5 p-6">
                                     <h2 className="text-base font-black tracking-tight">
                                         Ringkasan Pesanan
                                     </h2>
 
-                                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                                    <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
                                         {itemsToRender.map((item) => (
                                             <div
-                                                key={`${item.productId}-${item.variantId ?? "base"}`}
+                                                key={`${item.productId}-${item.variantId ?? 'base'}`}
                                                 className="flex items-center gap-3 text-xs"
                                             >
                                                 <img
                                                     src={item.image}
                                                     alt={item.name}
-                                                    className="w-12 h-12 rounded-xl object-cover bg-muted border border-border shrink-0"
+                                                    className="h-12 w-12 shrink-0 rounded-xl border border-border bg-muted object-cover"
                                                 />
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold line-clamp-1">
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="line-clamp-1 font-bold">
                                                         {item.name}
                                                     </div>
                                                     {item.variantLabel && (
@@ -433,7 +447,7 @@ export default function CheckoutPage({
                                                         </div>
                                                     )}
                                                     <div className="text-[11px] text-muted-foreground">
-                                                        {item.quantity} x{" "}
+                                                        {item.quantity} x{' '}
                                                         {formatRupiah(
                                                             item.price,
                                                         )}
@@ -441,12 +455,12 @@ export default function CheckoutPage({
                                                     {item.quantity >
                                                         item.stock && (
                                                         <div className="text-[11px] font-semibold text-destructive">
-                                                            Stok tersisa:{" "}
+                                                            Stok tersisa:{' '}
                                                             {item.stock}
                                                         </div>
                                                     )}
                                                 </div>
-                                                <div className="font-bold shrink-0">
+                                                <div className="shrink-0 font-bold">
                                                     {formatRupiah(
                                                         item.price *
                                                             item.quantity,
@@ -462,7 +476,7 @@ export default function CheckoutPage({
                                         </p>
                                     )}
 
-                                    <div className="space-y-2 text-sm border-t border-b border-border py-4">
+                                    <div className="space-y-2 border-t border-b border-border py-4 text-sm">
                                         <div className="flex justify-between text-muted-foreground">
                                             <span>Subtotal</span>
                                             <span className="font-semibold text-foreground">
@@ -473,7 +487,7 @@ export default function CheckoutPage({
                                             <span>Ongkos Kirim</span>
                                             <span className="font-semibold text-foreground">
                                                 {totals.shipping === 0
-                                                    ? "Gratis"
+                                                    ? 'Gratis'
                                                     : formatRupiah(
                                                           totals.shipping,
                                                       )}
@@ -494,11 +508,11 @@ export default function CheckoutPage({
                                         type="submit"
                                         size="lg"
                                         disabled={submitting || hasStockIssue}
-                                        className="w-full rounded-2xl font-bold py-6 shadow-lg shadow-primary/20"
+                                        className="w-full rounded-2xl py-6 font-bold shadow-lg shadow-primary/20"
                                     >
                                         {submitting
-                                            ? "Memproses Pesanan..."
-                                            : "Buat Pesanan"}
+                                            ? 'Memproses Pesanan...'
+                                            : 'Buat Pesanan'}
                                     </Button>
 
                                     <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">

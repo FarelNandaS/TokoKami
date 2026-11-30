@@ -1,31 +1,25 @@
-import React, { useState, useEffect } from "react";
-import { Head, Link } from "@inertiajs/react";
-import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
+import { useState, useEffect } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import useEmblaCarousel from 'embla-carousel-react';
+import Autoplay from 'embla-carousel-autoplay';
 
 // Import Icons dari Lucide React
 import {
-    Search,
-    ShoppingBag,
     Heart,
     ChevronRight,
     ChevronLeft,
-    Star,
     Plus,
-    Zap,
-    Clock,
     PackageX,
     Sparkles,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Banner } from "@/lib/datatable-colums/banner-slider";
-import { productCatalog, productDetail, promo } from "@/routes";
-import { useWishlist } from "@/hooks/use-whislist";
-import { useCart } from "@/hooks/use-cart";
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Banner } from '@/lib/datatable-colums/banner-slider';
+import { productCatalog, productDetail, promo } from '@/routes';
+import { useWishlist } from '@/hooks/use-whislist';
+import { useCart } from '@/hooks/use-cart';
 
 // ==================== INTERFACES (Untuk Props CMS) ====================
 interface Category {
@@ -59,8 +53,6 @@ export default function StorefrontHome({
     products,
     promoProducts,
 }: HomeProps) {
-    const [cartCount, setCartCount] = useState(2);
-
     const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
         Autoplay({ delay: 5000, stopOnInteraction: false }),
     ]);
@@ -71,15 +63,15 @@ export default function StorefrontHome({
 
     useEffect(() => {
         if (!emblaApi) return;
-        emblaApi.on("select", () => {
+        emblaApi.on('select', () => {
             setSelectedIndex(emblaApi.selectedScrollSnap());
         });
     }, [emblaApi]);
 
     const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(amount);
     };
@@ -88,21 +80,21 @@ export default function StorefrontHome({
         <>
             <Head title="TokoKami - Belanja Online Mudah & Terpercaya" />
 
-            <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+            <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
                 {/* ==================== HERO BANNER SLIDER / PLACEHOLDER ==================== */}
-                <section className="py-6 md:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-                    <div className="relative rounded-3xl overflow-hidden bg-zinc-950 text-white shadow-xl">
+                <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+                    <div className="relative overflow-hidden rounded-3xl bg-zinc-950 text-white shadow-xl">
                         {!banners || banners.length === 0 ? (
                             /* PLACEHOLDER KETIKA BANNER KOSONG */
-                            <div className="relative z-10 p-8 md:p-14 lg:p-16 max-w-2xl space-y-4">
-                                <div className="inline-flex items-center gap-1.5 bg-primary/20 text-primary border border-primary/30 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-semibold">
+                            <div className="relative z-10 max-w-2xl space-y-4 p-8 md:p-14 lg:p-16">
+                                <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/20 px-3.5 py-1 text-xs font-semibold text-primary backdrop-blur-sm">
                                     <Sparkles className="h-3.5 w-3.5" /> Selamat
                                     Datang
                                 </div>
-                                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                                <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
                                     Jelajahi Produk Terbaik di TokoKami
                                 </h1>
-                                <p className="text-zinc-300 text-sm sm:text-base font-normal">
+                                <p className="text-sm font-normal text-zinc-300 sm:text-base">
                                     Platform belanja online terpercaya dengan
                                     pilihan produk berkualitas tinggi untuk
                                     memenuhi kebutuhan Anda.
@@ -111,9 +103,9 @@ export default function StorefrontHome({
                                     <Link href="#products-section">
                                         <Button
                                             size="lg"
-                                            className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-8 shadow-lg shadow-primary/25"
+                                            className="rounded-full bg-primary px-8 font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90"
                                         >
-                                            Lihat Produk{" "}
+                                            Lihat Produk{' '}
                                             <ChevronRight className="ml-2 h-4 w-4" />
                                         </Button>
                                     </Link>
@@ -127,20 +119,20 @@ export default function StorefrontHome({
                                         {banners.map((banner) => (
                                             <div
                                                 key={banner.id}
-                                                className="flex-[0_0_100%] min-w-0 relative"
+                                                className="relative min-w-0 flex-[0_0_100%]"
                                             >
                                                 {/* 1. Berikan tinggi tetap (h-...) dan flexbox untuk merapikan posisi teks */}
-                                                <div className="relative z-10 p-6 sm:p-10 md:p-14 lg:p-16 max-w-2xl h-[320px] sm:h-[400px] lg:h-[450px] flex flex-col justify-center space-y-4">
+                                                <div className="relative z-10 flex h-[320px] max-w-2xl flex-col justify-center space-y-4 p-6 sm:h-[400px] sm:p-10 md:p-14 lg:h-[450px] lg:p-16">
                                                     {/* Title (Hanya dirender jika ada isinya) */}
                                                     {banner.title && (
-                                                        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight drop-shadow-md">
+                                                        <h1 className="text-2xl leading-tight font-extrabold tracking-tight drop-shadow-md sm:text-4xl lg:text-5xl">
                                                             {banner.title}
                                                         </h1>
                                                     )}
 
                                                     {/* Subtitle (Hanya dirender jika ada isinya) */}
                                                     {banner.subtitle && (
-                                                        <p className="text-zinc-200 text-xs sm:text-sm md:text-base font-normal line-clamp-2 drop-shadow">
+                                                        <p className="line-clamp-2 text-xs font-normal text-zinc-200 drop-shadow sm:text-sm md:text-base">
                                                             {banner.subtitle}
                                                         </p>
                                                     )}
@@ -155,10 +147,10 @@ export default function StorefrontHome({
                                                             >
                                                                 <Button
                                                                     size="lg"
-                                                                    className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-8 shadow-lg shadow-primary/25"
+                                                                    className="rounded-full bg-primary px-8 font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90"
                                                                 >
                                                                     {banner.btn_text ??
-                                                                        "Cek Sekarang"}{" "}
+                                                                        'Cek Sekarang'}{' '}
                                                                     <ChevronRight className="ml-2 h-4 w-4" />
                                                                 </Button>
                                                             </Link>
@@ -172,9 +164,9 @@ export default function StorefrontHome({
                                                         src={`/storage/${banner.image_path}`}
                                                         alt={
                                                             banner.title ||
-                                                            "Banner TokoKami"
+                                                            'Banner TokoKami'
                                                         }
-                                                        className="w-full h-full object-cover opacity-50 mix-blend-overlay"
+                                                        className="h-full w-full object-cover opacity-50 mix-blend-overlay"
                                                     />
                                                     {/* Gradient overlay agar teks tetap terbaca meskipun gambar terang */}
                                                     <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/70 to-transparent" />
@@ -184,11 +176,11 @@ export default function StorefrontHome({
                                     </div>
                                 </div>
 
-                                <div className="absolute bottom-6 right-6 z-20 flex items-center gap-2">
+                                <div className="absolute right-6 bottom-6 z-20 flex items-center gap-2">
                                     <Button
                                         variant="outline"
                                         size="icon"
-                                        className="rounded-full bg-background/20 backdrop-blur-md border-white/20 text-white hover:bg-background/40 h-9 w-9"
+                                        className="h-9 w-9 rounded-full border-white/20 bg-background/20 text-white backdrop-blur-md hover:bg-background/40"
                                         onClick={() => emblaApi?.scrollPrev()}
                                     >
                                         <ChevronLeft className="h-4 w-4" />
@@ -196,7 +188,7 @@ export default function StorefrontHome({
                                     <Button
                                         variant="outline"
                                         size="icon"
-                                        className="rounded-full bg-background/20 backdrop-blur-md border-white/20 text-white hover:bg-background/40 h-9 w-9"
+                                        className="h-9 w-9 rounded-full border-white/20 bg-background/20 text-white backdrop-blur-md hover:bg-background/40"
                                         onClick={() => emblaApi?.scrollNext()}
                                     >
                                         <ChevronRight className="h-4 w-4" />
@@ -212,8 +204,8 @@ export default function StorefrontHome({
                                             }
                                             className={`h-2 rounded-full transition-all duration-300 ${
                                                 selectedIndex === idx
-                                                    ? "w-8 bg-primary"
-                                                    : "w-2 bg-white/40"
+                                                    ? 'w-8 bg-primary'
+                                                    : 'w-2 bg-white/40'
                                             }`}
                                         />
                                     ))}
@@ -225,8 +217,8 @@ export default function StorefrontHome({
 
                 {/* ==================== PROMO / SALE SECTION ==================== */}
                 {promoProducts && promoProducts.length > 0 && (
-                    <section className="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-                        <div className="flex items-center justify-between mb-6">
+                    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                        <div className="mb-6 flex items-center justify-between">
                             <div>
                                 <h2 className="text-2xl font-bold tracking-tight">
                                     Produk Lagi Promo
@@ -238,41 +230,41 @@ export default function StorefrontHome({
                             </div>
                             <Link
                                 href={promo()}
-                                className="text-sm font-semibold text-primary hover:underline hidden sm:flex items-center gap-1"
+                                className="hidden items-center gap-1 text-sm font-semibold text-primary hover:underline sm:flex"
                             >
                                 Lihat Semua <ChevronRight className="h-4 w-4" />
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                             {promoProducts.map((product) => {
                                 const isOutOfStock =
-                                    typeof product.stock === "number" &&
+                                    typeof product.stock === 'number' &&
                                     product.stock <= 0;
 
                                 return (
                                     <Link href={productDetail(product.id)}>
                                         <Card
                                             key={product.id}
-                                            className="group overflow-hidden rounded-2xl border-border bg-card shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-0 p-0"
+                                            className="group flex flex-col gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 shadow-sm transition-all duration-300 hover:shadow-md"
                                         >
                                             <div className="relative aspect-square overflow-hidden bg-muted">
                                                 <img
                                                     src={product.image}
                                                     alt={product.name}
-                                                    className={`object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                                                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                         isOutOfStock
-                                                            ? "opacity-60"
-                                                            : ""
+                                                            ? 'opacity-60'
+                                                            : ''
                                                     }`}
                                                 />
 
-                                                <Badge className="absolute top-3 left-3 bg-destructive text-destructive-foreground font-bold text-[11px] px-2 py-0.5 rounded-full shadow-sm">
+                                                <Badge className="absolute top-3 left-3 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-destructive-foreground shadow-sm">
                                                     {product.discountPercentage
                                                         ? `-${product.discountPercentage}%`
                                                         : product.originalPrice
                                                           ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                          : "SALE"}
+                                                          : 'SALE'}
                                                 </Badge>
 
                                                 {isOutOfStock && (
@@ -293,28 +285,28 @@ export default function StorefrontHome({
                                                             product.id,
                                                         );
                                                     }}
-                                                    className="absolute top-3 right-3 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background text-foreground h-8 w-8"
+                                                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background"
                                                 >
                                                     <Heart
                                                         className={`h-4 w-4 transition-colors ${
                                                             isWishlisted(
                                                                 product.id,
                                                             )
-                                                                ? "fill-rose-500 text-rose-500"
-                                                                : "text-foreground"
+                                                                ? 'fill-rose-500 text-rose-500'
+                                                                : 'text-foreground'
                                                         }`}
                                                     />
                                                 </Button>
                                             </div>
 
-                                            <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                                            <CardContent className="flex flex-1 flex-col justify-between space-y-3 p-4">
                                                 <div>
-                                                    <div className="flex flex-wrap gap-1 mb-1.5">
+                                                    <div className="mb-1.5 flex flex-wrap gap-1">
                                                         {product.category?.map(
                                                             (cat) => (
                                                                 <span
                                                                     key={cat.id}
-                                                                    className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground"
+                                                                    className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                                                 >
                                                                     #{cat.name}
                                                                 </span>
@@ -322,12 +314,12 @@ export default function StorefrontHome({
                                                         )}
                                                     </div>
 
-                                                    <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                                                    <h3 className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary">
                                                         {product.name}
                                                     </h3>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                                                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                     <div>
                                                         <div className="text-base font-extrabold text-foreground">
                                                             {formatRupiah(
@@ -361,7 +353,7 @@ export default function StorefrontHome({
                                                                 );
                                                             }
                                                         }}
-                                                        className="cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-9 w-9 shrink-0"
+                                                        className="h-9 w-9 shrink-0 cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
                                                     >
                                                         <Plus className="h-5 w-5" />
                                                         <span className="sr-only">
@@ -381,9 +373,9 @@ export default function StorefrontHome({
                 {/* ==================== FEATURED PRODUCTS / PLACEHOLDER ==================== */}
                 <section
                     id="products-section"
-                    className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1"
+                    className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8"
                 >
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="mb-6 flex items-center justify-between">
                         <div>
                             <h2 className="text-2xl font-bold tracking-tight">
                                 Katalog Produk
@@ -395,7 +387,7 @@ export default function StorefrontHome({
                         </div>
                         <Link
                             href={productCatalog()}
-                            className="text-sm font-semibold text-primary hover:underline hidden sm:flex items-center gap-1"
+                            className="hidden items-center gap-1 text-sm font-semibold text-primary hover:underline sm:flex"
                         >
                             Lihat Semua <ChevronRight className="h-4 w-4" />
                         </Link>
@@ -403,21 +395,21 @@ export default function StorefrontHome({
 
                     {!products || products.length === 0 ? (
                         /* PLACEHOLDER KETIKA PRODUK KOSONG */
-                        <div className="flex flex-col items-center justify-center py-16 px-4 rounded-3xl border border-dashed border-border bg-card/50 text-center space-y-3 my-4">
-                            <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+                        <div className="my-4 flex flex-col items-center justify-center space-y-3 rounded-3xl border border-dashed border-border bg-card/50 px-4 py-16 text-center">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
                                 <PackageX className="h-7 w-7" />
                             </div>
-                            <h3 className="font-bold text-lg">
+                            <h3 className="text-lg font-bold">
                                 Belum Ada Produk Tersedia
                             </h3>
-                            <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
+                            <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
                                 Produk terbaru sedang disiapkan oleh admin toko.
                                 Silakan periksa kembali beberapa saat lagi.
                             </p>
                         </div>
                     ) : (
                         /* GRID PRODUK NORMAL KETIKA DATA ADA */
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                             {products.map((product) => {
                                 const hasSale =
                                     Boolean(product.isOnSale) ||
@@ -426,33 +418,33 @@ export default function StorefrontHome({
                                         product.originalPrice > product.price,
                                     );
                                 const isOutOfStock =
-                                    typeof product.stock === "number" &&
+                                    typeof product.stock === 'number' &&
                                     product.stock <= 0;
 
                                 return (
                                     <Link href={productDetail(product.id)}>
                                         <Card
                                             key={product.id}
-                                            className="group overflow-hidden rounded-2xl border-border bg-card shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-0 p-0"
+                                            className="group flex flex-col gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 shadow-sm transition-all duration-300 hover:shadow-md"
                                         >
                                             <div className="relative aspect-square overflow-hidden bg-muted">
                                                 <img
                                                     src={product.image}
                                                     alt={product.name}
-                                                    className={`object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                                                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                         isOutOfStock
-                                                            ? "opacity-60"
-                                                            : ""
+                                                            ? 'opacity-60'
+                                                            : ''
                                                     }`}
                                                 />
 
                                                 {hasSale && (
-                                                    <Badge className="absolute top-3 left-3 bg-destructive text-destructive-foreground font-bold text-[11px] px-2 py-0.5 rounded-full shadow-sm">
+                                                    <Badge className="absolute top-3 left-3 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-destructive-foreground shadow-sm">
                                                         {product.discountPercentage
                                                             ? `-${product.discountPercentage}%`
                                                             : product.originalPrice
                                                               ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                              : "SALE"}
+                                                              : 'SALE'}
                                                     </Badge>
                                                 )}
 
@@ -474,28 +466,28 @@ export default function StorefrontHome({
                                                             product.id,
                                                         );
                                                     }}
-                                                    className="absolute top-3 right-3 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background text-foreground h-8 w-8"
+                                                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background"
                                                 >
                                                     <Heart
                                                         className={`h-4 w-4 transition-colors ${
                                                             isWishlisted(
                                                                 product.id,
                                                             )
-                                                                ? "fill-rose-500 text-rose-500"
-                                                                : "text-foreground"
+                                                                ? 'fill-rose-500 text-rose-500'
+                                                                : 'text-foreground'
                                                         }`}
                                                     />
                                                 </Button>
                                             </div>
 
-                                            <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                                            <CardContent className="flex flex-1 flex-col justify-between space-y-3 p-4">
                                                 <div>
-                                                    <div className="flex flex-wrap gap-1 mb-1.5">
+                                                    <div className="mb-1.5 flex flex-wrap gap-1">
                                                         {product.category?.map(
                                                             (cat) => (
                                                                 <span
                                                                     key={cat.id}
-                                                                    className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground"
+                                                                    className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                                                 >
                                                                     #{cat.name}
                                                                 </span>
@@ -503,12 +495,12 @@ export default function StorefrontHome({
                                                         )}
                                                     </div>
 
-                                                    <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                                                    <h3 className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary">
                                                         {product.name}
                                                     </h3>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                                                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                     <div>
                                                         <div className="text-base font-extrabold text-foreground">
                                                             {formatRupiah(
@@ -531,13 +523,18 @@ export default function StorefrontHome({
                                                         size="icon"
                                                         disabled={isOutOfStock}
                                                         onClick={(e) => {
-                                                            if (!product.hasVariants) {
+                                                            if (
+                                                                !product.hasVariants
+                                                            ) {
                                                                 e.preventDefault();
                                                                 e.stopPropagation();
-                                                                addItem(product.id, 1);
+                                                                addItem(
+                                                                    product.id,
+                                                                    1,
+                                                                );
                                                             }
                                                         }}
-                                                        className="cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-9 w-9 shrink-0"
+                                                        className="h-9 w-9 shrink-0 cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
                                                     >
                                                         <Plus className="h-5 w-5" />
                                                         <span className="sr-only">

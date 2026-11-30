@@ -1,23 +1,25 @@
-import { useState } from "react";
-import { Head, useForm } from "@inertiajs/react";
-import { createSale, saleManagement } from "@/routes";
-import { DataTable } from "@/components/datatable";
-import { columns } from "@/lib/datatable-colums/sale-management";
-import { product, productVariant } from "@/lib/datatable-colums/product-management";
-import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { useState } from 'react';
+import { Head, useForm } from '@inertiajs/react';
+import { createSale, saleManagement } from '@/routes';
+import { DataTable } from '@/components/datatable';
+import { columns } from '@/lib/datatable-colums/sale-management';
+import {
+    product,
+    productVariant,
+} from '@/lib/datatable-colums/product-management';
+import { Modal } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { InputRupiah } from "@/components/input-rupiah";
+} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { InputRupiah } from '@/components/input-rupiah';
 
 interface ProductSale {
     id: number;
@@ -48,14 +50,14 @@ export default function SaleManagement({ saleProducts, products }: Props) {
         clearErrors,
         errors,
     } = useForm({
-        product_id: "",
-        variant_scope: "single" as "single" | "all",
-        product_variant_id: "",
-        discount_mode: "nominal" as "nominal" | "percentage",
-        sale_price: "",
-        discount_percentage: "",
-        start_sale: "",
-        end_sale: "",
+        product_id: '',
+        variant_scope: 'single' as 'single' | 'all',
+        product_variant_id: '',
+        discount_mode: 'nominal' as 'nominal' | 'percentage',
+        sale_price: '',
+        discount_percentage: '',
+        start_sale: '',
+        end_sale: '',
     });
 
     const handleOpenChange = (open: boolean) => {
@@ -67,16 +69,16 @@ export default function SaleManagement({ saleProducts, products }: Props) {
         }
     };
 
-      const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         post(createSale().url, {
-          onSuccess: () => {
-            reset();
-            clearErrors();
-            setIsOpen(false);
-          },
+            onSuccess: () => {
+                reset();
+                clearErrors();
+                setIsOpen(false);
+            },
         });
-      };
+    };
 
     const selectedProduct = products.find(
         (p) => String(p.id) === formData.product_id,
@@ -104,7 +106,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
 
     const discountPercentValue = Number(formData.discount_percentage);
     const hasValidPercent =
-        formData.discount_mode === "percentage" &&
+        formData.discount_mode === 'percentage' &&
         !Number.isNaN(discountPercentValue) &&
         discountPercentValue > 0 &&
         discountPercentValue <= 100;
@@ -128,9 +130,9 @@ export default function SaleManagement({ saleProducts, products }: Props) {
             : null;
 
     const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(amount);
     };
@@ -163,32 +165,32 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                             className="gap-0"
                                             htmlFor="product_id"
                                         >
-                                            Product{" "}
-                                            <span className="text-destructive text-lg">
+                                            Product{' '}
+                                            <span className="text-lg text-destructive">
                                                 *
                                             </span>
                                         </FieldLabel>
                                         <Select
                                             value={formData.product_id}
                                             onValueChange={(val) => {
-                                                setData("product_id", val);
+                                                setData('product_id', val);
                                                 setData(
-                                                    "product_variant_id",
-                                                    "",
+                                                    'product_variant_id',
+                                                    '',
                                                 );
                                                 setData(
-                                                    "variant_scope",
-                                                    "single",
+                                                    'variant_scope',
+                                                    'single',
                                                 );
                                                 setData(
-                                                    "discount_mode",
-                                                    "nominal",
+                                                    'discount_mode',
+                                                    'nominal',
                                                 );
                                                 setData(
-                                                    "discount_percentage",
-                                                    "",
+                                                    'discount_percentage',
+                                                    '',
                                                 );
-                                                setData("sale_price", "");
+                                                setData('sale_price', '');
                                             }}
                                         >
                                             <SelectTrigger className="w-full">
@@ -223,25 +225,25 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                 value={formData.variant_scope}
                                                 onValueChange={(val) => {
                                                     const scope = val as
-                                                        | "single"
-                                                        | "all";
+                                                        | 'single'
+                                                        | 'all';
                                                     setData(
-                                                        "variant_scope",
+                                                        'variant_scope',
                                                         scope,
                                                     );
                                                     setData(
-                                                        "discount_mode",
-                                                        "nominal",
+                                                        'discount_mode',
+                                                        'nominal',
                                                     );
-                                                    setData("sale_price", "");
+                                                    setData('sale_price', '');
                                                     setData(
-                                                        "discount_percentage",
-                                                        "",
+                                                        'discount_percentage',
+                                                        '',
                                                     );
-                                                    if (scope === "all") {
+                                                    if (scope === 'all') {
                                                         setData(
-                                                            "product_variant_id",
-                                                            "",
+                                                            'product_variant_id',
+                                                            '',
                                                         );
                                                     }
                                                 }}
@@ -254,7 +256,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                     />
                                                     <FieldLabel
                                                         htmlFor="scope_single"
-                                                        className="font-normal cursor-pointer"
+                                                        className="cursor-pointer font-normal"
                                                     >
                                                         Satu Varian
                                                     </FieldLabel>
@@ -266,7 +268,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                     />
                                                     <FieldLabel
                                                         htmlFor="scope_all"
-                                                        className="font-normal cursor-pointer"
+                                                        className="cursor-pointer font-normal"
                                                     >
                                                         Semua Varian
                                                     </FieldLabel>
@@ -276,14 +278,14 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                     )}
 
                                     {hasVariants &&
-                                        formData.variant_scope === "single" && (
+                                        formData.variant_scope === 'single' && (
                                             <Field className="gap-1.5">
                                                 <FieldLabel
                                                     className="gap-0"
                                                     htmlFor="product_variant_id"
                                                 >
-                                                    Varian{" "}
-                                                    <span className="text-destructive text-lg">
+                                                    Varian{' '}
+                                                    <span className="text-lg text-destructive">
                                                         *
                                                     </span>
                                                 </FieldLabel>
@@ -293,7 +295,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                     }
                                                     onValueChange={(val) =>
                                                         setData(
-                                                            "product_variant_id",
+                                                            'product_variant_id',
                                                             val,
                                                         )
                                                     }
@@ -313,7 +315,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                                                 av.value,
                                                                         )
                                                                         .join(
-                                                                            " / ",
+                                                                            ' / ',
                                                                         );
                                                                 return (
                                                                     <SelectItem
@@ -325,7 +327,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                                         )}
                                                                     >
                                                                         {combination ||
-                                                                            variant.sku}{" "}
+                                                                            variant.sku}{' '}
                                                                     </SelectItem>
                                                                 );
                                                             },
@@ -344,9 +346,9 @@ export default function SaleManagement({ saleProducts, products }: Props) {
 
                                     {selectedProduct &&
                                         hasVariants &&
-                                        formData.variant_scope === "all" && (
+                                        formData.variant_scope === 'all' && (
                                             <p className="text-xs text-muted-foreground">
-                                                Rentang harga varian:{" "}
+                                                Rentang harga varian:{' '}
                                                 <span className="font-semibold text-foreground">
                                                     {minVariantPrice ===
                                                     maxVariantPrice
@@ -356,10 +358,10 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                         : `${formatRupiah(minVariantPrice)} – ${formatRupiah(maxVariantPrice)}`}
                                                 </span>
                                                 {formData.discount_mode ===
-                                                    "nominal" && (
-                                                    <span className="block text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">
+                                                    'nominal' && (
+                                                    <span className="mt-0.5 block text-[11px] text-amber-600 dark:text-amber-400">
                                                         Maksimal potongan aman
-                                                        agar tidak minus:{" "}
+                                                        agar tidak minus:{' '}
                                                         {formatRupiah(
                                                             minVariantPrice,
                                                         )}
@@ -371,7 +373,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                     {selectedProduct &&
                                         (!hasVariants || selectedVariant) && (
                                             <p className="text-xs text-muted-foreground">
-                                                Harga Normal:{" "}
+                                                Harga Normal:{' '}
                                                 <span className="font-semibold text-foreground">
                                                     {formatRupiah(
                                                         referenceNormalPrice,
@@ -385,7 +387,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                         hasVariants &&
                                         (selectedVariant ||
                                             formData.variant_scope ===
-                                                "all")) ? (
+                                                'all')) ? (
                                         <>
                                             <Field className="gap-1.5">
                                                 <FieldLabel className="gap-0">
@@ -397,20 +399,20 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                     }
                                                     onValueChange={(val) => {
                                                         setData(
-                                                            "discount_mode",
+                                                            'discount_mode',
                                                             val as
-                                                                | "nominal"
-                                                                | "percentage",
+                                                                | 'nominal'
+                                                                | 'percentage',
                                                         );
-                                                        if (val === "nominal") {
+                                                        if (val === 'nominal') {
                                                             setData(
-                                                                "discount_percentage",
-                                                                "",
+                                                                'discount_percentage',
+                                                                '',
                                                             );
                                                         } else {
                                                             setData(
-                                                                "sale_price",
-                                                                "",
+                                                                'sale_price',
+                                                                '',
                                                             );
                                                         }
                                                     }}
@@ -423,7 +425,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                         />
                                                         <FieldLabel
                                                             htmlFor="mode_nominal"
-                                                            className="font-normal cursor-pointer"
+                                                            className="cursor-pointer font-normal"
                                                         >
                                                             Harga Diskon (Rp)
                                                         </FieldLabel>
@@ -435,7 +437,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                         />
                                                         <FieldLabel
                                                             htmlFor="mode_percentage"
-                                                            className="font-normal cursor-pointer"
+                                                            className="cursor-pointer font-normal"
                                                         >
                                                             Persentase (%)
                                                         </FieldLabel>
@@ -444,14 +446,14 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                             </Field>
 
                                             {formData.discount_mode ===
-                                            "percentage" ? (
+                                            'percentage' ? (
                                                 <Field className="gap-1.5">
                                                     <FieldLabel
                                                         className="gap-0"
                                                         htmlFor="discount_percentage"
                                                     >
-                                                        Diskon (%){" "}
-                                                        <span className="text-destructive text-lg">
+                                                        Diskon (%){' '}
+                                                        <span className="text-lg text-destructive">
                                                             *
                                                         </span>
                                                     </FieldLabel>
@@ -467,17 +469,17 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                         }
                                                         onChange={(e) =>
                                                             setData(
-                                                                "discount_percentage",
+                                                                'discount_percentage',
                                                                 e.target.value,
                                                             )
                                                         }
                                                     />
                                                     {hasValidPercent && (
                                                         <p className="text-xs text-muted-foreground">
-                                                            Estimasi harga sale:{" "}
+                                                            Estimasi harga sale:{' '}
                                                             {hasVariants &&
                                                             formData.variant_scope ===
-                                                                "all" ? (
+                                                                'all' ? (
                                                                 minPreviewSalePrice !==
                                                                     null &&
                                                                 maxPreviewSalePrice !==
@@ -517,8 +519,8 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                         className="gap-0"
                                                         htmlFor="sale_price"
                                                     >
-                                                        Harga Diskon (Rp){" "}
-                                                        <span className="text-destructive text-lg">
+                                                        Harga Diskon (Rp){' '}
+                                                        <span className="text-lg text-destructive">
                                                             *
                                                         </span>
                                                     </FieldLabel>
@@ -531,7 +533,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                         }
                                                         onValueChange={(val) =>
                                                             setData(
-                                                                "sale_price",
+                                                                'sale_price',
                                                                 val,
                                                             )
                                                         }
@@ -548,9 +550,9 @@ export default function SaleManagement({ saleProducts, products }: Props) {
 
                                     <div className="grid grid-cols-2 gap-3 pt-2">
                                         <Field className="gap-2">
-                                            <FieldLabel className="text-xs gap-0">
+                                            <FieldLabel className="gap-0 text-xs">
                                                 Mulai Diskon
-                                                <span className="text-destructive text-lg">
+                                                <span className="text-lg text-destructive">
                                                     *
                                                 </span>
                                             </FieldLabel>
@@ -559,16 +561,16 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                 value={formData.start_sale}
                                                 onChange={(e) =>
                                                     setData(
-                                                        "start_sale",
+                                                        'start_sale',
                                                         e.target.value,
                                                     )
                                                 }
                                             />
                                         </Field>
                                         <Field className="gap-2">
-                                            <FieldLabel className="text-xs gap-0">
+                                            <FieldLabel className="gap-0 text-xs">
                                                 Berakhir Diskon
-                                                <span className="text-destructive text-lg">
+                                                <span className="text-lg text-destructive">
                                                     *
                                                 </span>
                                             </FieldLabel>
@@ -577,7 +579,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
                                                 value={formData.end_sale}
                                                 onChange={(e) =>
                                                     setData(
-                                                        "end_sale",
+                                                        'end_sale',
                                                         e.target.value,
                                                     )
                                                 }
@@ -607,7 +609,7 @@ export default function SaleManagement({ saleProducts, products }: Props) {
 SaleManagement.layout = {
     breadcrumbs: [
         {
-            title: "Sale Management",
+            title: 'Sale Management',
             href: saleManagement(),
         },
     ],

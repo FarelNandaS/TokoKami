@@ -1,16 +1,16 @@
-import { DataTable } from "@/components/datatable";
-import { InputFile } from "@/components/input-file";
-import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { Banner, columns } from "@/lib/datatable-colums/banner-slider";
-import { bannerSlider, createBanner } from "@/routes";
-import { Head, useForm } from "@inertiajs/react";
-import { FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { DataTable } from '@/components/datatable';
+import { InputFile } from '@/components/input-file';
+import { Modal } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { Banner, columns } from '@/lib/datatable-colums/banner-slider';
+import { bannerSlider, createBanner } from '@/routes';
+import { Head, useForm } from '@inertiajs/react';
+import { FormEvent, useState } from 'react';
+import { toast } from 'sonner';
 
 export default function BannerSlider({ data }: { data: Banner[] }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -25,10 +25,10 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
         clearErrors,
     } = useForm({
         banner: [] as File[],
-        title: "",
-        subtitle: "",
-        link_url: "",
-        btn_text: "",
+        title: '',
+        subtitle: '',
+        link_url: '',
+        btn_text: '',
         order: 0,
         is_active: true,
     });
@@ -52,8 +52,8 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                 setIsOpen(false);
             },
             onError: (error) => {
-                console.error("Gagal membuat banner baru: ", error);
-                toast.error("Gagal membuat banner baru!");
+                console.error('Gagal membuat banner baru: ', error);
+                toast.error('Gagal membuat banner baru!');
             },
         });
     };
@@ -87,7 +87,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             htmlFor="banner"
                                         >
                                             Banner
-                                            <span className="text-destructive text-lg">
+                                            <span className="text-lg text-destructive">
                                                 *
                                             </span>
                                         </FieldLabel>
@@ -95,7 +95,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             id="banner"
                                             value={formData.banner}
                                             onChange={(files) =>
-                                                setData("banner", files)
+                                                setData('banner', files)
                                             }
                                             error={errors.banner}
                                             accept="image/png, image/jpg, image/jpeg, image/webp"
@@ -112,7 +112,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             id="title"
                                             value={formData.title}
                                             onChange={(e) =>
-                                                setData("title", e.target.value)
+                                                setData('title', e.target.value)
                                             }
                                             placeholder="New Product Arrive"
                                             aria-invalid={
@@ -134,7 +134,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             value={formData.subtitle}
                                             onChange={(e) =>
                                                 setData(
-                                                    "subtitle",
+                                                    'subtitle',
                                                     e.target.value,
                                                 )
                                             }
@@ -158,7 +158,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             value={formData.link_url}
                                             onChange={(e) =>
                                                 setData(
-                                                    "link_url",
+                                                    'link_url',
                                                     e.target.value,
                                                 )
                                             }
@@ -182,7 +182,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             value={formData.btn_text}
                                             onChange={(e) =>
                                                 setData(
-                                                    "btn_text",
+                                                    'btn_text',
                                                     e.target.value,
                                                 )
                                             }
@@ -197,7 +197,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             </span>
                                         )}
                                     </Field>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-1">
+                                    <div className="grid grid-cols-1 items-start gap-4 pt-1 sm:grid-cols-2">
                                         <Field className="gap-2">
                                             <FieldLabel htmlFor="order">
                                                 Sort Order
@@ -209,7 +209,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                                 value={formData.order}
                                                 onChange={(e) =>
                                                     setData(
-                                                        "order",
+                                                        'order',
                                                         Number(e.target.value),
                                                     )
                                                 }
@@ -233,17 +233,17 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             <FieldLabel htmlFor="is_active">
                                                 Publish Status
                                             </FieldLabel>
-                                            <div className="flex items-center justify-between rounded-lg border p-2.5 shadow-sm bg-muted/20">
+                                            <div className="flex items-center justify-between rounded-lg border bg-muted/20 p-2.5 shadow-sm">
                                                 <div className="flex flex-col gap-0.5">
                                                     <span className="text-xs font-medium">
                                                         {formData.is_active
-                                                            ? "Active"
-                                                            : "Draft / Inactive"}
+                                                            ? 'Active'
+                                                            : 'Draft / Inactive'}
                                                     </span>
                                                     <span className="text-[11px] text-muted-foreground">
                                                         {formData.is_active
-                                                            ? "Tampil di homepage"
-                                                            : "Disembunyikan"}
+                                                            ? 'Tampil di homepage'
+                                                            : 'Disembunyikan'}
                                                     </span>
                                                 </div>
                                                 <Switch
@@ -253,7 +253,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                                         checked,
                                                     ) =>
                                                         setData(
-                                                            "is_active",
+                                                            'is_active',
                                                             checked,
                                                         )
                                                     }
@@ -273,8 +273,8 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
                                             type="submit"
                                         >
                                             {processing
-                                                ? "Saving..."
-                                                : "Create"}
+                                                ? 'Saving...'
+                                                : 'Create'}
                                         </Button>
                                     </div>
                                 </FieldGroup>
@@ -290,7 +290,7 @@ export default function BannerSlider({ data }: { data: Banner[] }) {
 BannerSlider.layout = {
     breadcrumbs: [
         {
-            title: "Banner Slider",
+            title: 'Banner Slider',
             href: bannerSlider(),
         },
     ],

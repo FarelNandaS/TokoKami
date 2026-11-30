@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
-const STORAGE_KEY = "tokokami_wishlist";
-const WISHLIST_EVENT = "tokokami:wishlist-updated";
+const STORAGE_KEY = 'tokokami_wishlist';
+const WISHLIST_EVENT = 'tokokami:wishlist-updated';
 
 function readWishlist(): number[] {
-    if (typeof window === "undefined") return [];
+    if (typeof window === 'undefined') return [];
     try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return [];
@@ -18,24 +18,26 @@ function readWishlist(): number[] {
 }
 
 function writeWishlist(ids: number[]) {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     const uniqueIds = Array.from(new Set(ids));
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(uniqueIds));
     window.dispatchEvent(new Event(WISHLIST_EVENT));
 }
 
 export function useWishlist() {
-    const [wishlistIds, setWishlistIds] = useState<number[]>(() => readWishlist());
+    const [wishlistIds, setWishlistIds] = useState<number[]>(() =>
+        readWishlist(),
+    );
 
     useEffect(() => {
         const sync = () => setWishlistIds(readWishlist());
 
         window.addEventListener(WISHLIST_EVENT, sync);
-        window.addEventListener("storage", sync);
+        window.addEventListener('storage', sync);
 
         return () => {
             window.removeEventListener(WISHLIST_EVENT, sync);
-            window.removeEventListener("storage", sync);
+            window.removeEventListener('storage', sync);
         };
     }, []);
 

@@ -1,20 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
-import {
-    Heart,
-    ChevronRight,
-    Plus,
-    Trash2,
-    ShoppingBag,
-    ArrowRight,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { Heart, Plus, Trash2, ArrowRight } from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { useWishlist } from "@/hooks/use-whislist";
-import { useCart } from "@/hooks/use-cart";
-import { productDetail } from "@/routes";
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { useWishlist } from '@/hooks/use-whislist';
+import { useCart } from '@/hooks/use-cart';
+import { productDetail } from '@/routes';
 
 interface Category {
     id: number;
@@ -32,7 +25,7 @@ interface WishlistProductItem {
     discountPercentage?: number | null;
     isOnSale?: boolean;
     stock?: number;
-    hasVariants: boolean | false;
+    hasVariants: boolean;
     category: Category[];
 }
 
@@ -43,23 +36,22 @@ interface WishlistPageProps {
 export default function WishlistPage({ products = [] }: WishlistPageProps) {
     const { wishlistIds, removeWishlist, clearWishlist } = useWishlist();
 
-    const [searchQuery, setSearchQuery] = useState("");
-    const [cartCount, setCartCount] = useState(2);
+    const [searchQuery, setSearchQuery] = useState('');
     const [isSyncing, setIsSyncing] = useState(false);
-    const lastFetchedKeyRef = useRef<string>("");
+    const lastFetchedKeyRef = useRef<string>('');
 
     const { addItem } = useCart();
 
     // Sinkronkan ID di localStorage dengan data produk terbaru dari backend
     useEffect(() => {
-        const idsKey = wishlistIds.join(",");
+        const idsKey = wishlistIds.join(',');
 
         if (wishlistIds.length === 0) {
-            lastFetchedKeyRef.current = "";
+            lastFetchedKeyRef.current = '';
             return;
         }
 
-        const serverIdsKey = products.map((p) => p.id).join(",");
+        const serverIdsKey = products.map((p) => p.id).join(',');
         if (idsKey === serverIdsKey || idsKey === lastFetchedKeyRef.current) {
             return;
         }
@@ -68,22 +60,22 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
         setIsSyncing(true);
 
         router.get(
-            "/wishlist",
+            '/wishlist',
             { ids: idsKey },
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ["products"],
+                only: ['products'],
                 onFinish: () => setIsSyncing(false),
             },
         );
     }, [wishlistIds, products]);
 
     const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(amount);
     };
@@ -105,15 +97,15 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
 
     const handleClearAll = () => {
         clearWishlist();
-        lastFetchedKeyRef.current = "";
+        lastFetchedKeyRef.current = '';
         router.get(
-            "/wishlist",
+            '/wishlist',
             {},
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ["products"],
+                only: ['products'],
             },
         );
     };
@@ -122,12 +114,12 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
         <>
             <Head title="Wishlist Saya - TokoKami" />
 
-            <main className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1 space-y-6">
+            <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
                 {/* Breadcrumb & Header */}
                 <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div>
-                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2.5">
+                            <h1 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-3xl">
                                 Wishlist Saya
                                 {wishlistIds.length > 0 && (
                                     <Badge
@@ -150,7 +142,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                 variant="outline"
                                 size="sm"
                                 onClick={handleClearAll}
-                                className="rounded-full text-xs text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 self-start sm:self-auto gap-1.5"
+                                className="gap-1.5 self-start rounded-full border-destructive/30 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-auto"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
                                 Hapus Semua
@@ -161,39 +153,39 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
 
                 {/* Loading Skeleton saat sinkronisasi awal */}
                 {isSyncing && visibleProducts.length === 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                         {Array.from({
                             length: Math.min(wishlistIds.length, 4),
                         }).map((_, idx) => (
                             <div
                                 key={idx}
-                                className="rounded-2xl border border-border bg-card overflow-hidden animate-pulse"
+                                className="animate-pulse overflow-hidden rounded-2xl border border-border bg-card"
                             >
                                 <div className="aspect-square bg-muted" />
-                                <div className="p-4 space-y-3">
-                                    <div className="h-3 w-1/3 bg-muted rounded" />
-                                    <div className="h-4 w-3/4 bg-muted rounded" />
-                                    <div className="h-8 w-full bg-muted rounded-xl mt-2" />
+                                <div className="space-y-3 p-4">
+                                    <div className="h-3 w-1/3 rounded bg-muted" />
+                                    <div className="h-4 w-3/4 rounded bg-muted" />
+                                    <div className="mt-2 h-8 w-full rounded-xl bg-muted" />
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : wishlistIds.length === 0 || visibleProducts.length === 0 ? (
                     /* Empty State */
-                    <div className="flex flex-col items-center justify-center py-16 px-4 rounded-3xl border border-dashed border-border bg-card/50 text-center space-y-4">
-                        <div className="h-14 w-14 rounded-2xl bg-rose-500/10 flex items-center justify-center text-rose-500">
+                    <div className="flex flex-col items-center justify-center space-y-4 rounded-3xl border border-dashed border-border bg-card/50 px-4 py-16 text-center">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
                             <Heart className="h-7 w-7" />
                         </div>
                         <div className="space-y-1">
-                            <h2 className="font-bold text-lg">
+                            <h2 className="text-lg font-bold">
                                 {searchQuery
-                                    ? "Produk Tidak Ditemukan di Wishlist"
-                                    : "Wishlist Kamu Masih Kosong"}
+                                    ? 'Produk Tidak Ditemukan di Wishlist'
+                                    : 'Wishlist Kamu Masih Kosong'}
                             </h2>
-                            <p className="text-xs text-muted-foreground max-w-sm">
+                            <p className="max-w-sm text-xs text-muted-foreground">
                                 {searchQuery
-                                    ? "Coba kata kunci lain atau hapus pencarian untuk melihat semua item tersimpan."
-                                    : "Klik ikon hati pada produk yang kamu suka untuk menyimpannya di sini."}
+                                    ? 'Coba kata kunci lain atau hapus pencarian untuk melihat semua item tersimpan.'
+                                    : 'Klik ikon hati pada produk yang kamu suka untuk menyimpannya di sini.'}
                             </p>
                         </div>
                         {searchQuery ? (
@@ -201,14 +193,14 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => setSearchQuery("")}
+                                onClick={() => setSearchQuery('')}
                                 className="rounded-full"
                             >
                                 Reset Pencarian
                             </Button>
                         ) : (
                             <Link href="/product/catalog">
-                                <Button className="rounded-full gap-1.5 font-semibold">
+                                <Button className="gap-1.5 rounded-full font-semibold">
                                     Jelajahi Produk
                                     <ArrowRight className="h-4 w-4" />
                                 </Button>
@@ -217,7 +209,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                     </div>
                 ) : (
                     /* Grid Wishlist */
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                         {visibleProducts.map((product) => {
                             const hasSale =
                                 Boolean(product.isOnSale) ||
@@ -226,33 +218,33 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                     product.originalPrice > product.price,
                                 );
                             const isOutOfStock =
-                                typeof product.stock === "number" &&
+                                typeof product.stock === 'number' &&
                                 product.stock <= 0;
 
                             return (
                                 <Link href={productDetail(product.id)}>
                                     <Card
                                         key={product.id}
-                                        className="group overflow-hidden rounded-2xl border-border bg-card shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-0 p-0"
+                                        className="group flex flex-col gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 shadow-sm transition-all duration-300 hover:shadow-md"
                                     >
                                         <div className="relative aspect-square overflow-hidden bg-muted">
                                             <img
                                                 src={product.image}
                                                 alt={product.name}
-                                                className={`object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                                                className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                     isOutOfStock
-                                                        ? "opacity-60"
-                                                        : ""
+                                                        ? 'opacity-60'
+                                                        : ''
                                                 }`}
                                             />
 
                                             {hasSale && (
-                                                <Badge className="absolute top-3 left-3 bg-destructive text-destructive-foreground font-bold text-[11px] px-2 py-0.5 rounded-full shadow-sm">
+                                                <Badge className="absolute top-3 left-3 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-destructive-foreground shadow-sm">
                                                     {product.discountPercentage
                                                         ? `-${product.discountPercentage}%`
                                                         : product.originalPrice
                                                           ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                          : "SALE"}
+                                                          : 'SALE'}
                                                 </Badge>
                                             )}
 
@@ -273,7 +265,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                                     removeWishlist(product.id)
                                                 }
                                                 title="Hapus dari wishlist"
-                                                className="absolute top-3 right-3 rounded-full bg-background/85 backdrop-blur-sm hover:bg-destructive hover:text-destructive-foreground text-rose-500 h-8 w-8 transition-colors"
+                                                className="absolute top-3 right-3 h-8 w-8 rounded-full bg-background/85 text-rose-500 backdrop-blur-sm transition-colors hover:bg-destructive hover:text-destructive-foreground"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                                 <span className="sr-only">
@@ -282,14 +274,14 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                             </Button>
                                         </div>
 
-                                        <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                                        <CardContent className="flex flex-1 flex-col justify-between space-y-3 p-4">
                                             <div>
-                                                <div className="flex flex-wrap gap-1 mb-1.5">
+                                                <div className="mb-1.5 flex flex-wrap gap-1">
                                                     {product.category?.map(
                                                         (cat) => (
                                                             <span
                                                                 key={cat.id}
-                                                                className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground"
+                                                                className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                                             >
                                                                 #{cat.name}
                                                             </span>
@@ -300,13 +292,13 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                                 <Link
                                                     href={`/product/${product.id}`}
                                                 >
-                                                    <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                                                    <h3 className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary">
                                                         {product.name}
                                                     </h3>
                                                 </Link>
                                             </div>
 
-                                            <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                                            <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                 <div>
                                                     <div className="text-base font-extrabold text-foreground">
                                                         {formatRupiah(
@@ -340,7 +332,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                                             );
                                                         }
                                                     }}
-                                                    className="cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-9 w-9 shrink-0"
+                                                    className="h-9 w-9 shrink-0 cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
                                                 >
                                                     <Plus className="h-5 w-5" />
                                                     <span className="sr-only">

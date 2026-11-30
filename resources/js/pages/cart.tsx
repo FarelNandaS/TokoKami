@@ -1,19 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ShoppingBag,
-    ChevronRight,
     Plus,
     Minus,
     Trash2,
     ArrowRight,
     Sparkles,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { useCart } from "@/hooks/use-cart";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { useCart } from '@/hooks/use-cart';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 
 interface ServerCartItem {
     productId: number;
@@ -43,13 +42,13 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
     } = useCart();
 
     const [isSyncing, setIsSyncing] = useState(false);
-    const lastFetchedKeyRef = useRef<string>("");
+    const lastFetchedKeyRef = useRef<string>('');
 
     useEffect(() => {
         const serialized = JSON.stringify(localItems);
 
         if (localItems.length === 0) {
-            lastFetchedKeyRef.current = "";
+            lastFetchedKeyRef.current = '';
             return;
         }
 
@@ -61,22 +60,22 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
         setIsSyncing(true);
 
         router.get(
-            "/cart",
+            '/cart',
             { items: serialized },
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ["cartItems"],
+                only: ['cartItems'],
                 onFinish: () => setIsSyncing(false),
             },
         );
     }, [localItems]);
 
     const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(amount);
     };
@@ -132,15 +131,15 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
 
     const handleClearCart = () => {
         clearCart();
-        lastFetchedKeyRef.current = "";
+        lastFetchedKeyRef.current = '';
         router.get(
-            "/cart",
+            '/cart',
             {},
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ["cartItems"],
+                only: ['cartItems'],
             },
         );
     };
@@ -149,12 +148,12 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
         <>
             <Head title="Keranjang Belanja - TokoKami" />
 
-            <main className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1 space-y-6">
+            <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
                 {/* Breadcrumb & Header */}
                 <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div>
-                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2.5">
+                            <h1 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-3xl">
                                 Keranjang Belanja
                                 {summary.totalItems > 0 && (
                                     <Badge
@@ -177,7 +176,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                 variant="outline"
                                 size="sm"
                                 onClick={handleClearCart}
-                                className="rounded-full text-xs text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 self-start sm:self-auto gap-1.5"
+                                className="gap-1.5 self-start rounded-full border-destructive/30 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-auto"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
                                 Kosongkan Keranjang
@@ -191,70 +190,70 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                         {[1, 2].map((n) => (
                             <div
                                 key={n}
-                                className="h-28 rounded-2xl border border-border bg-card animate-pulse"
+                                className="h-28 animate-pulse rounded-2xl border border-border bg-card"
                             />
                         ))}
                     </div>
                 ) : mergedItems.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 px-4 rounded-3xl border border-dashed border-border bg-card/50 text-center space-y-4">
-                        <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                    <div className="flex flex-col items-center justify-center space-y-4 rounded-3xl border border-dashed border-border bg-card/50 px-4 py-16 text-center">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <ShoppingBag className="h-7 w-7" />
                         </div>
                         <div className="space-y-1">
-                            <h2 className="font-bold text-lg">
+                            <h2 className="text-lg font-bold">
                                 Keranjang Belanjamu Masih Kosong
                             </h2>
-                            <p className="text-xs text-muted-foreground max-w-sm">
+                            <p className="max-w-sm text-xs text-muted-foreground">
                                 Yuk pilih produk favoritmu di katalog dan
                                 manfaatkan promo yang sedang berlangsung.
                             </p>
                         </div>
                         <Link href="/product/catalog">
-                            <Button className="rounded-full gap-1.5 font-semibold">
+                            <Button className="gap-1.5 rounded-full font-semibold">
                                 Mulai Belanja
                                 <ArrowRight className="h-4 w-4" />
                             </Button>
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
                         {/* Daftar Item Keranjang */}
-                        <div className="lg:col-span-8 space-y-4">
+                        <div className="space-y-4 lg:col-span-8">
                             {mergedItems.map((item) => {
                                 const isOutOfStock = item.stock <= 0;
                                 const lineTotal = item.price * item.quantity;
 
                                 return (
                                     <Card
-                                        key={`${item.productId}-${item.variantId ?? "base"}`}
-                                        className="rounded-2xl border-border bg-card shadow-sm overflow-hidden"
+                                        key={`${item.productId}-${item.variantId ?? 'base'}`}
+                                        className="overflow-hidden rounded-2xl border-border bg-card shadow-sm"
                                     >
-                                        <CardContent className="p-4 flex gap-4">
+                                        <CardContent className="flex gap-4 p-4">
                                             <Link
                                                 href={`/product/${item.productId}`}
-                                                className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-muted shrink-0 border border-border"
+                                                className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:h-28 sm:w-28"
                                             >
                                                 <img
                                                     src={item.image}
                                                     alt={item.name}
-                                                    className="w-full h-full object-cover"
+                                                    className="h-full w-full object-cover"
                                                 />
                                             </Link>
 
-                                            <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                                            <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <div className="space-y-1 min-w-0">
+                                                    <div className="min-w-0 space-y-1">
                                                         <Link
                                                             href={`/product/${item.productId}`}
-                                                            className="font-bold text-sm sm:text-base line-clamp-1 hover:text-primary transition-colors"
+                                                            className="line-clamp-1 text-sm font-bold transition-colors hover:text-primary sm:text-base"
                                                         >
                                                             {item.name}
                                                         </Link>
 
                                                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                                             {item.variantLabel && (
-                                                                <span className="bg-muted px-2 py-0.5 rounded-md font-medium text-foreground">
-                                                                    Varian:{" "}
+                                                                <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
+                                                                    Varian:{' '}
                                                                     {
                                                                         item.variantLabel
                                                                     }
@@ -264,7 +263,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                                                 Boolean(
                                                                     item.discountPercentage,
                                                                 ) && (
-                                                                    <Badge className="bg-destructive text-destructive-foreground text-[10px] px-1.5 py-0 rounded-full">
+                                                                    <Badge className="rounded-full bg-destructive px-1.5 py-0 text-[10px] text-destructive-foreground">
                                                                         -
                                                                         {
                                                                             item.discountPercentage
@@ -285,7 +284,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                                                 item.variantId,
                                                             )
                                                         }
-                                                        className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                                                        className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                         <span className="sr-only">
@@ -294,9 +293,9 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                                     </Button>
                                                 </div>
 
-                                                <div className="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-border">
+                                                <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-2">
                                                     <div>
-                                                        <div className="text-sm sm:text-base font-extrabold text-primary">
+                                                        <div className="text-sm font-extrabold text-primary sm:text-base">
                                                             {formatRupiah(
                                                                 lineTotal,
                                                             )}
@@ -304,7 +303,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                                         <div className="text-[11px] text-muted-foreground">
                                                             {formatRupiah(
                                                                 item.price,
-                                                            )}{" "}
+                                                            )}{' '}
                                                             / item
                                                             {item.originalPrice &&
                                                                 item.originalPrice >
@@ -324,7 +323,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                                                 Stok Habis
                                                             </span>
                                                         ) : (
-                                                            <div className="flex items-center border border-border rounded-xl bg-background overflow-hidden">
+                                                            <div className="flex items-center overflow-hidden rounded-xl border border-border bg-background">
                                                                 <Button
                                                                     type="button"
                                                                     variant="ghost"
@@ -381,13 +380,13 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
 
                         {/* Ringkasan Belanja */}
                         <div className="lg:col-span-4">
-                            <Card className="rounded-2xl border-border bg-card shadow-sm sticky top-24">
-                                <CardContent className="p-6 space-y-4">
+                            <Card className="sticky top-24 rounded-2xl border-border bg-card shadow-sm">
+                                <CardContent className="space-y-4 p-6">
                                     <h2 className="text-base font-black tracking-tight">
                                         Ringkasan Belanja
                                     </h2>
 
-                                    <div className="space-y-2.5 text-sm border-t border-b border-border py-4">
+                                    <div className="space-y-2.5 border-t border-b border-border py-4 text-sm">
                                         <div className="flex justify-between text-muted-foreground">
                                             <span>
                                                 Total Item ({summary.totalItems}
@@ -399,7 +398,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                         </div>
 
                                         {summary.totalSavings > 0 && (
-                                            <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
+                                            <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400">
                                                 <span className="flex items-center gap-1">
                                                     <Sparkles className="h-3.5 w-3.5" />
                                                     Hemat Promo
@@ -429,7 +428,7 @@ export default function CartPage({ cartItems = [] }: CartPageProps) {
                                             disabled={mergedItems.some(
                                                 (i) => i.stock <= 0,
                                             )}
-                                            className="w-full rounded-2xl font-bold py-6 gap-2 shadow-lg shadow-primary/20"
+                                            className="w-full gap-2 rounded-2xl py-6 font-bold shadow-lg shadow-primary/20"
                                         >
                                             Lanjut ke Checkout
                                             <ArrowRight className="h-4 w-4" />

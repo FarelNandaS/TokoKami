@@ -1,29 +1,29 @@
-import { DataTable } from "@/components/datatable";
-import { InputFile } from "@/components/input-file";
-import { InputRupiah } from "@/components/input-rupiah";
-import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { DataTable } from '@/components/datatable';
+import { InputFile } from '@/components/input-file';
+import { InputRupiah } from '@/components/input-rupiah';
+import { Modal } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { Category } from "@/lib/datatable-colums/category-management";
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { Category } from '@/lib/datatable-colums/category-management';
 import {
     createColumns,
     product,
-} from "@/lib/datatable-colums/product-management";
-import { createProduct, productManagement } from "@/routes";
-import { Head, useForm } from "@inertiajs/react";
-import { Layers, Plus, Trash } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
-import { toast } from "sonner";
+} from '@/lib/datatable-colums/product-management';
+import { createProduct, productManagement } from '@/routes';
+import { Head, useForm } from '@inertiajs/react';
+import { Layers, Plus, Trash } from 'lucide-react';
+import { FormEvent, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 type AttributeCard = {
     id: number;
@@ -48,7 +48,7 @@ export default function ProductManagement({
     const [attributes, setAttributes] = useState<AttributeCard[]>([]);
     const [variants, setVariants] = useState<GeneratedVariant[]>([]);
 
-    const [selectCategory, setSelectCategory] = useState("");
+    const [selectCategory, setSelectCategory] = useState('');
 
     const {
         data: formData,
@@ -60,9 +60,9 @@ export default function ProductManagement({
         clearErrors,
         transform,
     } = useForm({
-        name: "",
-        description: "",
-        price: "",
+        name: '',
+        description: '',
+        price: '',
         category_ids: [] as number[],
         cover_image: [] as File[],
         images: [] as File[],
@@ -83,7 +83,7 @@ export default function ProductManagement({
             clearErrors();
             setAttributes([]);
             setVariants([]);
-            setSelectCategory("");
+            setSelectCategory('');
         }
     };
 
@@ -92,15 +92,15 @@ export default function ProductManagement({
         if (!catId) return;
 
         if (!formData.category_ids.includes(catId)) {
-            setData("category_ids", [...formData.category_ids, catId]);
+            setData('category_ids', [...formData.category_ids, catId]);
         }
 
-        setSelectCategory("");
+        setSelectCategory('');
     };
 
     const handleRemoveCategory = (catId: number) => {
         setData(
-            "category_ids",
+            'category_ids',
             formData.category_ids.filter((id) => id !== catId),
         );
     };
@@ -110,7 +110,7 @@ export default function ProductManagement({
             attributes.length > 0
                 ? attributes[attributes.length - 1].id + 1
                 : 1;
-        setAttributes([...attributes, { id: newId, name: "", values: "" }]);
+        setAttributes([...attributes, { id: newId, name: '', values: '' }]);
     };
 
     const handleDeleteAttributeCard = (id: number) => {
@@ -119,7 +119,7 @@ export default function ProductManagement({
 
     const handleAttributeChange = (
         id: number,
-        field: "name" | "values",
+        field: 'name' | 'values',
         value: string,
     ) => {
         setAttributes(
@@ -131,12 +131,12 @@ export default function ProductManagement({
 
     const handleGenerateVariant = () => {
         const validAttrs = attributes.filter(
-            (attr) => attr.name.trim() !== "" && attr.values.trim() !== "",
+            (attr) => attr.name.trim() !== '' && attr.values.trim() !== '',
         );
 
-        if (validAttrs.length === 0 || formData.name === "") {
+        if (validAttrs.length === 0 || formData.name === '') {
             toast.error(
-                "Harap isi minimal satu attribut, nilainya, dan juga beri nama product dengan benar!",
+                'Harap isi minimal satu attribut, nilainya, dan juga beri nama product dengan benar!',
             );
             setVariants([]);
             return;
@@ -144,9 +144,9 @@ export default function ProductManagement({
 
         const attrValueArrays = validAttrs.map((attr) =>
             attr.values
-                .split(",")
+                .split(',')
                 .map((v) => v.trim())
-                .filter((v) => v !== ""),
+                .filter((v) => v !== ''),
         );
 
         const cartesian = (arr: string[][]): string[][] =>
@@ -158,10 +158,10 @@ export default function ProductManagement({
         const combinations = cartesian(attrValueArrays);
 
         const generated: GeneratedVariant[] = combinations.map((combo) => {
-            const combinationName = combo.join(" / ");
+            const combinationName = combo.join(' / ');
             return {
                 combination: combinationName,
-                sku: `${formData.name ? formData.name.toUpperCase().replace(/\s+/g, "") : "PROD"}${combo.join().toUpperCase()}`,
+                sku: `${formData.name ? formData.name.toUpperCase().replace(/\s+/g, '') : 'PROD'}${combo.join().toUpperCase()}`,
                 price: 0,
                 stock: 0,
             };
@@ -243,7 +243,7 @@ export default function ProductManagement({
                                             id="name"
                                             value={formData.name}
                                             onChange={(e) =>
-                                                setData("name", e.target.value)
+                                                setData('name', e.target.value)
                                             }
                                             placeholder="Kaos Putih"
                                             required
@@ -275,7 +275,7 @@ export default function ProductManagement({
                                             value={formData.description}
                                             onChange={(e) =>
                                                 setData(
-                                                    "description",
+                                                    'description',
                                                     e.target.value,
                                                 )
                                             }
@@ -294,7 +294,7 @@ export default function ProductManagement({
                                         )}
                                     </Field>
 
-                                    <div className="gap-2 flex mt-2">
+                                    <div className="mt-2 flex gap-2">
                                         <FieldLabel htmlFor="has_variants">
                                             Variants
                                         </FieldLabel>
@@ -304,8 +304,8 @@ export default function ProductManagement({
                                             onCheckedChange={(val) => {
                                                 setVariants([]);
                                                 setAttributes([]);
-                                                setData("price", "");
-                                                setData("has_variants", val);
+                                                setData('price', '');
+                                                setData('has_variants', val);
                                             }}
                                         />
                                     </div>
@@ -327,7 +327,7 @@ export default function ProductManagement({
                                             <InputRupiah
                                                 value={formData.price}
                                                 onValueChange={(val) =>
-                                                    setData("price", val)
+                                                    setData('price', val)
                                                 }
                                                 id="price"
                                                 placeholder="50.000"
@@ -345,10 +345,10 @@ export default function ProductManagement({
 
                                     {formData.has_variants && (
                                         <div className="border-t pt-4">
-                                            <div className="flex justify-between items-center mb-3">
+                                            <div className="mb-3 flex items-center justify-between">
                                                 <div>
-                                                    <h3 className="font-semibold text-sm flex items-center gap-1.5">
-                                                        <Layers className="h-4 w-4" />{" "}
+                                                    <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+                                                        <Layers className="h-4 w-4" />{' '}
                                                         Atribut & Pilihan Varian
                                                     </h3>
                                                     <p className="text-xs text-muted-foreground">
@@ -367,20 +367,20 @@ export default function ProductManagement({
                                                     }
                                                     className="cursor-pointer"
                                                 >
-                                                    <Plus className="h-4 w-4 mr-1" />{" "}
+                                                    <Plus className="mr-1 h-4 w-4" />{' '}
                                                     Tambah Atribut
                                                 </Button>
                                             </div>
 
                                             {/* List Card Atribut */}
-                                            <div className="space-y-3 mb-4">
+                                            <div className="mb-4 space-y-3">
                                                 {attributes.map((attr) => (
                                                     <div
                                                         key={attr.id}
-                                                        className="border p-3 rounded-lg bg-muted/30 flex gap-3 items-end"
+                                                        className="flex items-end gap-3 rounded-lg border bg-muted/30 p-3"
                                                     >
                                                         <div className="flex-1">
-                                                            <label className="text-xs font-medium mb-1 block">
+                                                            <label className="mb-1 block text-xs font-medium">
                                                                 Nama Atribut
                                                             </label>
                                                             <Input
@@ -391,7 +391,7 @@ export default function ProductManagement({
                                                                 onChange={(e) =>
                                                                     handleAttributeChange(
                                                                         attr.id,
-                                                                        "name",
+                                                                        'name',
                                                                         e.target
                                                                             .value,
                                                                     )
@@ -400,7 +400,7 @@ export default function ProductManagement({
                                                             />
                                                         </div>
                                                         <div className="flex-[2]">
-                                                            <label className="text-xs font-medium mb-1 block">
+                                                            <label className="mb-1 block text-xs font-medium">
                                                                 Nilai (Pisahkan
                                                                 dengan koma)
                                                             </label>
@@ -412,7 +412,7 @@ export default function ProductManagement({
                                                                 onChange={(e) =>
                                                                     handleAttributeChange(
                                                                         attr.id,
-                                                                        "values",
+                                                                        'values',
                                                                         e.target
                                                                             .value,
                                                                     )
@@ -429,7 +429,7 @@ export default function ProductManagement({
                                                                     attr.id,
                                                                 )
                                                             }
-                                                            className="h-8 w-8 p-0 cursor-pointer"
+                                                            className="h-8 w-8 cursor-pointer p-0"
                                                         >
                                                             <Trash className="h-4 w-4" />
                                                         </Button>
@@ -441,7 +441,7 @@ export default function ProductManagement({
                                             <Button
                                                 type="button"
                                                 onClick={handleGenerateVariant}
-                                                className="w-full cursor-pointer bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs h-9"
+                                                className="h-9 w-full cursor-pointer bg-secondary text-xs text-secondary-foreground hover:bg-secondary/80"
                                             >
                                                 Generate Tabel Varian Otomatis
                                             </Button>
@@ -450,14 +450,14 @@ export default function ProductManagement({
 
                                     {/* --- BAGIAN 2: TABEL MATRIKS HASIL GENERATE --- */}
                                     {variants.length > 0 && (
-                                        <div className="border-t pt-4 mt-2">
-                                            <h3 className="font-semibold text-sm mb-2">
+                                        <div className="mt-2 border-t pt-4">
+                                            <h3 className="mb-2 text-sm font-semibold">
                                                 Daftar Kombinasi Varian (
                                                 {variants.length})
                                             </h3>
-                                            <div className="border rounded-md overflow-hidden">
-                                                <table className="w-full text-xs text-left">
-                                                    <thead className="bg-muted text-muted-foreground border-b">
+                                            <div className="overflow-hidden rounded-md border">
+                                                <table className="w-full text-left text-xs">
+                                                    <thead className="border-b bg-muted text-muted-foreground">
                                                         <tr>
                                                             <th className="p-2">
                                                                 Kombinasi Varian
@@ -504,7 +504,7 @@ export default function ProductManagement({
                                                                                 ) =>
                                                                                     handleVariantTableChange(
                                                                                         idx,
-                                                                                        "sku",
+                                                                                        'sku',
                                                                                         e
                                                                                             .target
                                                                                             .value,
@@ -518,7 +518,7 @@ export default function ProductManagement({
                                                                                 className="h-7 text-xs"
                                                                             />
                                                                             {skuError && (
-                                                                                <span className="text-[11px] text-destructive block mt-1">
+                                                                                <span className="mt-1 block text-[11px] text-destructive">
                                                                                     {
                                                                                         skuError
                                                                                     }
@@ -535,7 +535,7 @@ export default function ProductManagement({
                                                                                 ) =>
                                                                                     handleVariantTableChange(
                                                                                         idx,
-                                                                                        "price",
+                                                                                        'price',
                                                                                         Number(
                                                                                             value,
                                                                                         ),
@@ -549,7 +549,7 @@ export default function ProductManagement({
                                                                                 className="h-7 text-xs"
                                                                             />
                                                                             {priceError && (
-                                                                                <span className="text-[11px] text-destructive block mt-1">
+                                                                                <span className="mt-1 block text-[11px] text-destructive">
                                                                                     {
                                                                                         priceError
                                                                                     }
@@ -565,9 +565,9 @@ export default function ProductManagement({
                                             </div>
                                         </div>
                                     )}
-                                    {getError("variants") && (
+                                    {getError('variants') && (
                                         <span className="text-xs text-destructive">
-                                            {getError("variants")}
+                                            {getError('variants')}
                                         </span>
                                     )}
 
@@ -579,9 +579,9 @@ export default function ProductManagement({
                                             Categories
                                         </FieldLabel>
 
-                                        <div className="border p-2 rounded-lg bg-muted/30 space-y-2">
+                                        <div className="space-y-2 rounded-lg border bg-muted/30 p-2">
                                             {/* Container Badge / Tag yang dipilih */}
-                                            <div className="flex flex-wrap gap-1.5 min-h-[32px] items-center">
+                                            <div className="flex min-h-[32px] flex-wrap items-center gap-1.5">
                                                 {formData.category_ids.length >
                                                 0 ? (
                                                     formData.category_ids.map(
@@ -597,7 +597,7 @@ export default function ProductManagement({
                                                             return (
                                                                 <span
                                                                     key={cat.id}
-                                                                    className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-2.5 py-1 rounded-md text-xs font-medium"
+                                                                    className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
                                                                 >
                                                                     {cat.name}
                                                                     <button
@@ -607,7 +607,7 @@ export default function ProductManagement({
                                                                                 cat.id,
                                                                             )
                                                                         }
-                                                                        className="hover:text-destructive cursor-pointer text-muted-foreground font-bold"
+                                                                        className="cursor-pointer font-bold text-muted-foreground hover:text-destructive"
                                                                     >
                                                                         &times;
                                                                     </button>
@@ -616,7 +616,7 @@ export default function ProductManagement({
                                                         },
                                                     )
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground px-1">
+                                                    <span className="px-1 text-xs text-muted-foreground">
                                                         Belum ada kategori yang
                                                         dipilih...
                                                     </span>
@@ -671,7 +671,7 @@ export default function ProductManagement({
                                         <InputFile
                                             value={formData.cover_image}
                                             onChange={(files) =>
-                                                setData("cover_image", files)
+                                                setData('cover_image', files)
                                             }
                                             error={errors.cover_image}
                                             accept="image/png, image/jpg, image/jpeg, image/webp"
@@ -691,7 +691,7 @@ export default function ProductManagement({
                                             multiple
                                             value={formData.images}
                                             onChange={(files) =>
-                                                setData("images", files)
+                                                setData('images', files)
                                             }
                                             error={errors.images}
                                             accept="image/png, image/jpg, image/jpeg, image/webp"
@@ -703,8 +703,8 @@ export default function ProductManagement({
                                             className="cursor-pointer"
                                         >
                                             {processing
-                                                ? "Saving..."
-                                                : "Create"}
+                                                ? 'Saving...'
+                                                : 'Create'}
                                         </Button>
                                     </div>
                                 </FieldGroup>
@@ -720,7 +720,7 @@ export default function ProductManagement({
 ProductManagement.layout = {
     breadcrumbs: [
         {
-            title: "Kelola Produk",
+            title: 'Kelola Produk',
             href: productManagement(),
         },
     ],

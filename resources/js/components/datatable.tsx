@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
 import {
     useTable,
     type ColumnDef,
     type RowData,
     type ColumnFiltersState,
-} from "@tanstack/react-table";
+} from '@tanstack/react-table';
 
 import {
     Table,
@@ -14,12 +14,12 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 
-import { features, type DataTableFeatures } from "@/lib/data-table-features";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { ReactNode, useState } from "react";
+import { features, type DataTableFeatures } from '@/lib/data-table-features';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { ReactNode, useState } from 'react';
 
 interface DataTableProps<TData extends RowData> {
     columns: ColumnDef<DataTableFeatures, TData>[];
@@ -51,14 +51,14 @@ export function DataTable<TData extends RowData>({
 
     return (
         <div>
-            <div className="flex items-center justify-between py-4 gap-4">
+            <div className="flex items-center justify-between gap-4 py-4">
                 {canFilter && filterWhat ? (
                     <Input
-                        placeholder={"Filter " + filterWhat + "..."}
+                        placeholder={'Filter ' + filterWhat + '...'}
                         value={
                             (table
                                 .getColumn(filterWhat)
-                                ?.getFilterValue() as string) ?? ""
+                                ?.getFilterValue() as string) ?? ''
                         }
                         onChange={(event) =>
                             table
@@ -95,11 +95,14 @@ export function DataTable<TData extends RowData>({
                                 <TableRow
                                     key={row.id}
                                     data-state={
-                                        row.getIsSelected() && "selected"
+                                        row.getIsSelected() && 'selected'
                                     }
                                 >
                                     {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id} className="md:whitespace-normal md:wrap-break-word truncate">
+                                        <TableCell
+                                            key={cell.id}
+                                            className="truncate md:wrap-break-word md:whitespace-normal"
+                                        >
                                             <table.FlexRender cell={cell} />
                                         </TableCell>
                                     ))}

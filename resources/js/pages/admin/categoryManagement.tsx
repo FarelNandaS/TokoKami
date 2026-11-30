@@ -1,13 +1,13 @@
-import { DataTable } from "@/components/datatable";
-import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Category, columns } from "@/lib/datatable-colums/category-management";
-import { categoryManagement, createCategory } from "@/routes";
-import { Head, useForm } from "@inertiajs/react";
-import { FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { DataTable } from '@/components/datatable';
+import { Modal } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Category, columns } from '@/lib/datatable-colums/category-management';
+import { categoryManagement, createCategory } from '@/routes';
+import { Head, useForm } from '@inertiajs/react';
+import { FormEvent, useState } from 'react';
+import { toast } from 'sonner';
 
 export default function CategoryManagement({ data }: { data: Category[] }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -21,18 +21,18 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
         reset,
         clearErrors,
     } = useForm({
-        name: "",
-        slug: "",
+        name: '',
+        slug: '',
     });
 
     const generateSlug = (text: string) => {
         return text
             .toLowerCase()
             .trim()
-            .replace(/[^\w\s-]/g, "") // Hapus karakter spesial
-            .replace(/[\s_-]+/g, "-") // Ganti spasi/underscore/tanda hubung berlebih jadi satu '-'
-            .replace(/--+/g, "-") // Pastikan tidak ada double dash (--)
-            .replace(/^-+|-+$/g, ""); // Hapus dash di awal atau akhir string
+            .replace(/[^\w\s-]/g, '') // Hapus karakter spesial
+            .replace(/[\s_-]+/g, '-') // Ganti spasi/underscore/tanda hubung berlebih jadi satu '-'
+            .replace(/--+/g, '-') // Pastikan tidak ada double dash (--)
+            .replace(/^-+|-+$/g, ''); // Hapus dash di awal atau akhir string
     };
 
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,16 +49,16 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
 
         const sanitized = val
             .toLowerCase()
-            .replace(/\s+/g, "-") // Jika admin mengetik spasi (sekali atau beberapa kali), ubah jadi '-'
-            .replace(/--+/g, "-") // Mencegah tanda hubung ganda (--) menjadi satu '-'
-            .replace(/[^a-z0-9-]/g, ""); // Menghapus semua karakter selain huruf kecil, angka, dan '-'
+            .replace(/\s+/g, '-') // Jika admin mengetik spasi (sekali atau beberapa kali), ubah jadi '-'
+            .replace(/--+/g, '-') // Mencegah tanda hubung ganda (--) menjadi satu '-'
+            .replace(/[^a-z0-9-]/g, ''); // Menghapus semua karakter selain huruf kecil, angka, dan '-'
 
-        setData("slug", sanitized);
+        setData('slug', sanitized);
     };
 
     const handleSlugBlur = () => {
-        const cleaned = formData.slug.replace(/-+$/, ""); // Hapus tanda hubung di akhir kalimat
-        setData("slug", cleaned);
+        const cleaned = formData.slug.replace(/-+$/, ''); // Hapus tanda hubung di akhir kalimat
+        setData('slug', cleaned);
     };
 
     const handleOpenChange = (open: boolean) => {
@@ -73,8 +73,8 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
 
-        const finalSlug = formData.slug.replace(/-+$/, ""); // Hapus tanda hubung di akhir kalimat
-        setData("slug", finalSlug);
+        const finalSlug = formData.slug.replace(/-+$/, ''); // Hapus tanda hubung di akhir kalimat
+        setData('slug', finalSlug);
 
         post(createCategory().url, {
             onSuccess: () => {
@@ -83,10 +83,10 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
             },
             onError: (error) => {
                 console.error(
-                    "Terjadi kesalahan saat menyimpan category baru: ",
+                    'Terjadi kesalahan saat menyimpan category baru: ',
                     error,
                 );
-                toast.error("Terjadi kesalahan saat menyimpan category baru!");
+                toast.error('Terjadi kesalahan saat menyimpan category baru!');
             },
         });
     };
@@ -170,12 +170,12 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
                                         <p className="text-[11px] text-muted-foreground">
                                             Gunakan huruf kecil, angka, dan
                                             tanda hubung (
-                                            <code className="bg-muted px-1 rounded">
+                                            <code className="rounded bg-muted px-1">
                                                 -
                                             </code>
                                             ) tanpa spasi atau simbol khusus,
                                             tidak boleh ada (
-                                            <code className="bg-muted px-1 rounded">
+                                            <code className="rounded bg-muted px-1">
                                                 -
                                             </code>
                                             ) di awal atau akhir slug.
@@ -188,8 +188,8 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
                                             type="submit"
                                         >
                                             {processing
-                                                ? "Saving..."
-                                                : "Create"}
+                                                ? 'Saving...'
+                                                : 'Create'}
                                         </Button>
                                     </div>
                                 </FieldGroup>
@@ -205,7 +205,7 @@ export default function CategoryManagement({ data }: { data: Category[] }) {
 CategoryManagement.layout = {
     breadcrumbs: [
         {
-            title: "Category Management",
+            title: 'Category Management',
             href: categoryManagement(),
         },
     ],

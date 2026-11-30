@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper } from '@tanstack/react-table';
 
-import { type DataTableFeatures } from "@/lib/data-table-features";
-import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { Diff, Pen, Trash } from "lucide-react";
-import { toast } from "sonner";
-import { router, useForm } from "@inertiajs/react";
-import { deleteCategory, editCategory } from "@/routes";
-import { ConfirmationAlert } from "@/components/confirmationAlert";
-import { FormEvent, useState } from "react";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { type DataTableFeatures } from '@/lib/data-table-features';
+import { Modal } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { Pen, Trash } from 'lucide-react';
+import { toast } from 'sonner';
+import { router, useForm } from '@inertiajs/react';
+import { deleteCategory, editCategory } from '@/routes';
+import { ConfirmationAlert } from '@/components/confirmationAlert';
+import { FormEvent, useState } from 'react';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
@@ -51,24 +51,24 @@ function EditCategoryModal({ category }: { category: Category }) {
         const val = e.target.value;
         const sanitized = val
             .toLowerCase()
-            .replace(/\s+/g, "-") // Ubah spasi menjadi '-'
-            .replace(/--+/g, "-") // Cegah tanda hubung ganda (--)
-            .replace(/[^a-z0-9-]/g, "") // Hanya izinkan huruf kecil, angka, dan '-'
-            .replace(/^-+/, "");         // Langsung hapus tanda hubung jika ada di AWAL
+            .replace(/\s+/g, '-') // Ubah spasi menjadi '-'
+            .replace(/--+/g, '-') // Cegah tanda hubung ganda (--)
+            .replace(/[^a-z0-9-]/g, '') // Hanya izinkan huruf kecil, angka, dan '-'
+            .replace(/^-+/, ''); // Langsung hapus tanda hubung jika ada di AWAL
 
-        setData("slug", sanitized);
+        setData('slug', sanitized);
     };
 
     const handleSlugBlur = () => {
-        const cleaned = data.slug.replace(/-+$/, ""); // Hapus tanda hubung di akhir kalimat
-        setData("slug", cleaned);
+        const cleaned = data.slug.replace(/-+$/, ''); // Hapus tanda hubung di akhir kalimat
+        setData('slug', cleaned);
     };
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
 
-        const finalSlug = data.slug.replace(/-+$/, ""); // Hapus tanda hubung di akhir kalimat
-        setData("slug", finalSlug);
+        const finalSlug = data.slug.replace(/-+$/, ''); // Hapus tanda hubung di akhir kalimat
+        setData('slug', finalSlug);
 
         put(editCategory().url, {
             preserveScroll: false,
@@ -77,10 +77,10 @@ function EditCategoryModal({ category }: { category: Category }) {
             },
             onError: (error) => {
                 console.error(
-                    "Terjadi kesalahan saat mengedit category: ",
+                    'Terjadi kesalahan saat mengedit category: ',
                     error,
                 );
-                toast.error("Terjadi kesalahan saat mengedit category!");
+                toast.error('Terjadi kesalahan saat mengedit category!');
             },
         });
     };
@@ -108,7 +108,7 @@ function EditCategoryModal({ category }: { category: Category }) {
                             required
                             placeholder="Fashion & Style"
                             value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
+                            onChange={(e) => setData('name', e.target.value)}
                             aria-invalid={errors.name ? true : false}
                         />
                         {errors.name && (
@@ -138,15 +138,15 @@ function EditCategoryModal({ category }: { category: Category }) {
                         )}
                         <p className="text-[11px] text-muted-foreground">
                             Gunakan huruf kecil, angka, dan tanda hubung (
-                            <code className="bg-muted px-1 rounded">-</code>)
+                            <code className="rounded bg-muted px-1">-</code>)
                             tanpa spasi atau simbol khusus, tidak boleh ada (
-                            <code className="bg-muted px-1 rounded">-</code>) di
+                            <code className="rounded bg-muted px-1">-</code>) di
                             awal atau akhir slug.
                         </p>
                     </Field>
                     <div className="flex justify-end">
                         <Button className="cursor-pointer" type="submit">
-                            {processing ? "Saving..." : "Save"}
+                            {processing ? 'Saving...' : 'Save'}
                         </Button>
                     </div>
                 </FieldGroup>
@@ -156,7 +156,7 @@ function EditCategoryModal({ category }: { category: Category }) {
 }
 
 const handleDelete = (id: number) => {
-    toast.info("Processiong Delete...");
+    toast.info('Processiong Delete...');
 
     router.delete(deleteCategory(), {
         data: { id },
@@ -165,8 +165,8 @@ const handleDelete = (id: number) => {
             // toast.success('Berhasil menghapus category')
         },
         onError: (error) => {
-            console.error("Gagal menghapus user:", error);
-            toast.error("Gagal menghapus user");
+            console.error('Gagal menghapus user:', error);
+            toast.error('Gagal menghapus user');
         },
     });
 };
@@ -176,8 +176,8 @@ const columnHelper = createColumnHelper<DataTableFeatures, Category>();
 
 export const columns = columnHelper.columns([
     columnHelper.display({
-        id: "no",
-        header: "No",
+        id: 'no',
+        header: 'No',
         cell: ({ row, table }) => {
             return (
                 <span className="text-center">
@@ -186,20 +186,20 @@ export const columns = columnHelper.columns([
             );
         },
     }),
-    columnHelper.accessor("name", {
-        header: "Name",
+    columnHelper.accessor('name', {
+        header: 'Name',
     }),
-    columnHelper.accessor("slug", {
-        header: "slug",
+    columnHelper.accessor('slug', {
+        header: 'slug',
     }),
     columnHelper.display({
-        id: "action",
-        header: "Action",
+        id: 'action',
+        header: 'Action',
         cell: ({ row }) => {
             const category = row.original as Category;
 
             return (
-                <div className="flex flex-col md:flex-row gap-2">
+                <div className="flex flex-col gap-2 md:flex-row">
                     <EditCategoryModal category={category} />
 
                     <ConfirmationAlert

@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper } from '@tanstack/react-table';
 
-import { type DataTableFeatures } from "@/lib/data-table-features";
-import { toast } from "sonner";
-import { router, useForm } from "@inertiajs/react";
-import { deleteBanner, editBanner } from "@/routes";
-import { ConfirmationAlert } from "@/components/confirmationAlert";
-import { Button } from "@/components/ui/button";
-import { Pen, Trash } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
-import { Modal } from "@/components/modal";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { InputFile } from "@/components/input-file";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import { type DataTableFeatures } from '@/lib/data-table-features';
+import { toast } from 'sonner';
+import { router, useForm } from '@inertiajs/react';
+import { deleteBanner, editBanner } from '@/routes';
+import { ConfirmationAlert } from '@/components/confirmationAlert';
+import { Button } from '@/components/ui/button';
+import { Pen, Trash } from 'lucide-react';
+import { FormEvent, useMemo, useState } from 'react';
+import { Modal } from '@/components/modal';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { InputFile } from '@/components/input-file';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
@@ -69,7 +69,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        console.log("Payload data: ", data);
+        console.log('Payload data: ', data);
         post(editBanner().url, {
             preserveScroll: false,
             onSuccess: () => {
@@ -77,8 +77,8 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                 reset();
             },
             onError: (error) => {
-                console.error("Gagal mengupdate data banner: ", error);
-                toast.error("Gagal mengupdate data banner!");
+                console.error('Gagal mengupdate data banner: ', error);
+                toast.error('Gagal mengupdate data banner!');
             },
         });
     };
@@ -91,15 +91,15 @@ function EditBannerModal({ banner }: { banner: Banner }) {
             {
                 id: banner.id,
                 url: `/storage/${banner.image_path}`,
-                name: banner.image_path.split("/").pop() || "Banner",
-                size: "Saved",
+                name: banner.image_path.split('/').pop() || 'Banner',
+                size: 'Saved',
                 isImage: true,
             },
         ];
     }, [banner.image_path]);
 
-    const handleRemoveCurrentBanner = (id: number) => {
-        setData("current_banner", null);
+    const handleRemoveCurrentBanner = () => {
+        setData('current_banner', null);
     };
 
     return (
@@ -118,12 +118,12 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                     <Field className="gap-2">
                         <FieldLabel className="gap-0" htmlFor="banner">
                             Banner
-                            <span className="text-destructive text-lg">*</span>
+                            <span className="text-lg text-destructive">*</span>
                         </FieldLabel>
                         <InputFile
                             id="banner"
                             value={data.banner}
-                            onChange={(files) => setData("banner", files)}
+                            onChange={(files) => setData('banner', files)}
                             initialFiles={initialBanner}
                             onRemoveExisting={handleRemoveCurrentBanner}
                             error={errors.banner}
@@ -137,7 +137,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                         <Input
                             id="title"
                             value={data.title}
-                            onChange={(e) => setData("title", e.target.value)}
+                            onChange={(e) => setData('title', e.target.value)}
                             placeholder="New Product Arrive"
                             aria-invalid={errors.title ? true : false}
                         />
@@ -153,7 +153,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                             id="subtitle"
                             value={data.subtitle}
                             onChange={(e) =>
-                                setData("subtitle", e.target.value)
+                                setData('subtitle', e.target.value)
                             }
                             placeholder="Product baru, baru saja keluar silahkan di checkout..."
                             aria-invalid={errors.subtitle ? true : false}
@@ -170,7 +170,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                             id="link_url"
                             value={data.link_url}
                             onChange={(e) =>
-                                setData("link_url", e.target.value)
+                                setData('link_url', e.target.value)
                             }
                             placeholder="https://tokokami.com/baru-nih"
                             aria-invalid={errors.link_url ? true : false}
@@ -187,7 +187,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                             id="btn_text"
                             value={data.btn_text}
                             onChange={(e) =>
-                                setData("btn_text", e.target.value)
+                                setData('btn_text', e.target.value)
                             }
                             placeholder="Cth: Belanja Sekarang"
                             aria-invalid={errors.btn_text ? true : false}
@@ -198,7 +198,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                             </span>
                         )}
                     </Field>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-1">
+                    <div className="grid grid-cols-1 items-start gap-4 pt-1 sm:grid-cols-2">
                         <Field className="gap-2">
                             <FieldLabel htmlFor="order">Sort Order</FieldLabel>
                             <Input
@@ -207,7 +207,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                                 min="0"
                                 value={data.order}
                                 onChange={(e) =>
-                                    setData("order", Number(e.target.value))
+                                    setData('order', Number(e.target.value))
                                 }
                                 placeholder="0"
                                 aria-invalid={errors.order ? true : false}
@@ -226,24 +226,24 @@ function EditBannerModal({ banner }: { banner: Banner }) {
                             <FieldLabel htmlFor="is_active">
                                 Publish Status
                             </FieldLabel>
-                            <div className="flex items-center justify-between rounded-lg border p-2.5 shadow-sm bg-muted/20">
+                            <div className="flex items-center justify-between rounded-lg border bg-muted/20 p-2.5 shadow-sm">
                                 <div className="flex flex-col gap-0.5">
                                     <span className="text-xs font-medium">
                                         {data.is_active
-                                            ? "Active"
-                                            : "Draft / Inactive"}
+                                            ? 'Active'
+                                            : 'Draft / Inactive'}
                                     </span>
                                     <span className="text-[11px] text-muted-foreground">
                                         {data.is_active
-                                            ? "Tampil di homepage"
-                                            : "Disembunyikan"}
+                                            ? 'Tampil di homepage'
+                                            : 'Disembunyikan'}
                                     </span>
                                 </div>
                                 <Switch
                                     id="is_active"
                                     checked={data.is_active}
                                     onCheckedChange={(checked) =>
-                                        setData("is_active", checked)
+                                        setData('is_active', checked)
                                     }
                                 />
                             </div>
@@ -257,7 +257,7 @@ function EditBannerModal({ banner }: { banner: Banner }) {
 
                     <div className="flex justify-end">
                         <Button className="cursor-pointer" type="submit">
-                            {processing ? "Saving..." : "Save"}
+                            {processing ? 'Saving...' : 'Save'}
                         </Button>
                     </div>
                 </FieldGroup>
@@ -267,15 +267,15 @@ function EditBannerModal({ banner }: { banner: Banner }) {
 }
 
 const handleDelete = (id: number) => {
-    toast.info("Deleting banner...");
+    toast.info('Deleting banner...');
 
     router.delete(deleteBanner(), {
         data: { id },
         preserveScroll: false,
         onSuccess: () => {},
         onError: (error) => {
-            console.error("Gagal menghapus banner: ", error);
-            toast.error("Gagal menghapus banner.");
+            console.error('Gagal menghapus banner: ', error);
+            toast.error('Gagal menghapus banner.');
         },
     });
 };
@@ -285,47 +285,47 @@ const columnHelper = createColumnHelper<DataTableFeatures, Banner>();
 
 export const columns = columnHelper.columns([
     columnHelper.display({
-        id: "no",
-        header: "No",
+        id: 'no',
+        header: 'No',
         cell: ({ row, table }) => {
             return (
-                <span className="text-center text-muted-foreground font-medium">
+                <span className="text-center font-medium text-muted-foreground">
                     {table.getFilteredRowModel().rows.indexOf(row) + 1}
                 </span>
             );
         },
     }),
     columnHelper.display({
-        id: "image",
-        header: "Image",
+        id: 'image',
+        header: 'Image',
         cell: ({ row }) => {
             const data = row.original as Banner;
 
             return (
                 <img
                     src={`/storage/${data.image_path}`}
-                    alt={data.title || "Banner"}
-                    className="w-16 h-12 object-cover rounded-md border shadow-sm"
+                    alt={data.title || 'Banner'}
+                    className="h-12 w-16 rounded-md border object-cover shadow-sm"
                 />
             );
         },
     }),
-    columnHelper.accessor("title", {
-        header: "Title",
+    columnHelper.accessor('title', {
+        header: 'Title',
         cell: ({ row }) => (
-            <span className="font-medium">{row.original.title || "-"}</span>
+            <span className="font-medium">{row.original.title || '-'}</span>
         ),
     }),
-    columnHelper.accessor("subtitle", {
-        header: "Subtitle",
+    columnHelper.accessor('subtitle', {
+        header: 'Subtitle',
         cell: ({ row }) => (
-            <span className="text-muted-foreground truncate max-w-50 block">
-                {row.original.subtitle || "-"}
+            <span className="block max-w-50 truncate text-muted-foreground">
+                {row.original.subtitle || '-'}
             </span>
         ),
     }),
-    columnHelper.accessor("link_url", {
-        header: "Link",
+    columnHelper.accessor('link_url', {
+        header: 'Link',
         cell: ({ row }) => {
             const link = row.original.link_url;
             return link ? (
@@ -333,7 +333,7 @@ export const columns = columnHelper.columns([
                     href={link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline truncate max-w-37.5 block"
+                    className="block max-w-37.5 truncate text-primary hover:underline"
                 >
                     {link}
                 </a>
@@ -342,12 +342,15 @@ export const columns = columnHelper.columns([
             );
         },
     }),
-    columnHelper.accessor("btn_text", {
-        header: "Button Text",
+    columnHelper.accessor('btn_text', {
+        header: 'Button Text',
         cell: ({ row }) => {
             const btnText = row.original.btn_text;
             return btnText ? (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-primary/10 text-primary border border-primary/20 truncate max-w-[120px]" title={btnText}>
+                <span
+                    className="inline-flex max-w-[120px] items-center truncate rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                    title={btnText}
+                >
                     {btnText}
                 </span>
             ) : (
@@ -355,40 +358,40 @@ export const columns = columnHelper.columns([
             );
         },
     }),
-    columnHelper.accessor("order", {
-        header: "Order",
+    columnHelper.accessor('order', {
+        header: 'Order',
         cell: ({ row }) => (
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-muted text-xs font-semibold">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-semibold">
                 {row.original.order}
             </span>
         ),
     }),
-    columnHelper.accessor("is_active", {
-        header: "Status",
+    columnHelper.accessor('is_active', {
+        header: 'Status',
         cell: ({ row }) => {
             const isActive = row.original.is_active;
 
             return (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         isActive
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                            : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+                            ? 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            : 'border border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                     }`}
                 >
-                    {isActive ? "Active" : "Inactive"}
+                    {isActive ? 'Active' : 'Inactive'}
                 </span>
             );
         },
     }),
     columnHelper.display({
-        id: "action",
-        header: "Action",
+        id: 'action',
+        header: 'Action',
         cell: ({ row }) => {
             const banner = row.original as Banner;
 
             return (
-                <div className="flex flex-col md:flex-row gap-2">
+                <div className="flex flex-col gap-2 md:flex-row">
                     <EditBannerModal banner={banner} />
 
                     <ConfirmationAlert

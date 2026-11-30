@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { createColumnHelper } from "@tanstack/react-table";
-import { useForm } from "@inertiajs/react";
-import { Eye, Truck, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from 'react';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useForm } from '@inertiajs/react';
+import { Eye, Truck, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
 
-import { DataTableFeatures } from "../data-table-features";
-import { Modal } from "@/components/modal";
-import { ConfirmationAlert } from "@/components/confirmationAlert";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { DataTableFeatures } from '../data-table-features';
+import { Modal } from '@/components/modal';
+import { ConfirmationAlert } from '@/components/confirmationAlert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 
 export interface AdminOrderItem {
     id: number;
@@ -52,9 +52,9 @@ export interface AdminOrderRecord {
 }
 
 const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
         minimumFractionDigits: 0,
     }).format(amount);
 };
@@ -65,9 +65,9 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
     const { data, setData, patch, reset, errors, clearErrors, processing } =
         useForm({
             order_status: order.order_status,
-            courier_name: order.courier_name || "",
-            tracking_number: order.tracking_number || "",
-            admin_notes: order.admin_notes || "",
+            courier_name: order.courier_name || '',
+            tracking_number: order.tracking_number || '',
+            admin_notes: order.admin_notes || '',
         });
 
     const handleOpenChange = (open: boolean) => {
@@ -78,34 +78,34 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
         } else {
             setData({
                 order_status: order.order_status,
-                courier_name: order.courier_name || "",
-                tracking_number: order.tracking_number || "",
-                admin_notes: order.admin_notes || "",
+                courier_name: order.courier_name || '',
+                tracking_number: order.tracking_number || '',
+                admin_notes: order.admin_notes || '',
             });
         }
     };
 
     const handleOrderStatus = (
         nextStatus:
-            | "pending"
-            | "confirmed"
-            | "processing"
-            | "shipped"
-            | "delivered"
-            | "cancelled",
+            | 'pending'
+            | 'confirmed'
+            | 'processing'
+            | 'shipped'
+            | 'delivered'
+            | 'cancelled',
     ) => {
         data.order_status = nextStatus;
 
         patch(`/admin/orders/${order.id}/status`, {
             preserveScroll: true,
             onSuccess: () => {
-                if (nextStatus === "delivered" || nextStatus === "cancelled") {
+                if (nextStatus === 'delivered' || nextStatus === 'cancelled') {
                     setIsOpen(false);
                 }
                 toast.success(`Status pesanan diubah menjadi ${nextStatus}.`);
             },
             onError: () => {
-                toast.error("Gagal memperbarui status pesanan.");
+                toast.error('Gagal memperbarui status pesanan.');
             },
         });
     };
@@ -130,18 +130,18 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
             <div className="space-y-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                     <div>
-                        <div className="font-bold text-sm">
+                        <div className="text-sm font-bold">
                             {order.customer_name}
                         </div>
                         <div className="text-muted-foreground">
                             {order.customer_phone} • {order.customer_email}
                         </div>
-                        <p className="text-muted-foreground mt-1">
-                            {order.shipping_address}, {order.shipping_city}{" "}
-                            {order.shipping_postal_code || ""}
+                        <p className="mt-1 text-muted-foreground">
+                            {order.shipping_address}, {order.shipping_city}{' '}
+                            {order.shipping_postal_code || ''}
                         </p>
                         {order.notes && (
-                            <p className="italic text-muted-foreground mt-1">
+                            <p className="mt-1 text-muted-foreground italic">
                                 Catatan: "{order.notes}"
                             </p>
                         )}
@@ -151,7 +151,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                         href={`/order/track/${order.tracking_token}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-primary font-semibold hover:underline"
+                        className="font-semibold text-primary hover:underline"
                     >
                         Buka Tracking ↗
                     </a>
@@ -159,14 +159,14 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
 
                 {/* Daftar Item */}
                 <div className="space-y-1.5">
-                    <div className="font-bold uppercase text-[10px] text-muted-foreground">
+                    <div className="text-[10px] font-bold text-muted-foreground uppercase">
                         Item Pesanan
                     </div>
                     <div className="divide-y rounded-lg border px-3">
                         {order.items.map((item) => (
                             <div
                                 key={item.id}
-                                className="py-2 flex items-center justify-between gap-2"
+                                className="flex items-center justify-between gap-2 py-2"
                             >
                                 <div>
                                     <span className="font-semibold">
@@ -174,12 +174,12 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                     </span>
                                     {item.variant_label && (
                                         <span className="text-muted-foreground">
-                                            {" "}
+                                            {' '}
                                             ({item.variant_label})
                                         </span>
                                     )}
                                     <span className="text-muted-foreground">
-                                        {" "}
+                                        {' '}
                                         x{item.quantity}
                                     </span>
                                 </div>
@@ -189,7 +189,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             </div>
                         ))}
                     </div>
-                    <div className="flex justify-between font-bold pt-1">
+                    <div className="flex justify-between pt-1 font-bold">
                         <span>Total Pembayaran</span>
                         <span className="text-sm font-black text-primary">
                             {formatRupiah(order.total_amount)}
@@ -200,24 +200,26 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                 {/* Ringkasan Status Gateway (Read-only) */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                     <div className="space-y-0.5">
-                        <div className="font-bold uppercase text-[10px] text-muted-foreground">
+                        <div className="text-[10px] font-bold text-muted-foreground uppercase">
                             Gateway Pembayaran
                         </div>
                         <div className="text-muted-foreground">
-                            {(order.payment_gateway || order.payment_method).toUpperCase()}
+                            {(
+                                order.payment_gateway || order.payment_method
+                            ).toUpperCase()}
                             {order.payment_reference
                                 ? ` • Ref: ${order.payment_reference}`
-                                : ""}
+                                : ''}
                         </div>
                     </div>
 
                     <Badge
                         variant={
-                            order.payment_status === "paid"
-                                ? "default"
-                                : order.payment_status === "expired"
-                                  ? "destructive"
-                                  : "outline"
+                            order.payment_status === 'paid'
+                                ? 'default'
+                                : order.payment_status === 'expired'
+                                  ? 'destructive'
+                                  : 'outline'
                         }
                         className="text-[10px] uppercase"
                     >
@@ -227,7 +229,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
 
                 {/* Pengiriman & Status Order */}
                 <FieldGroup className="gap-3 border-t pt-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <Field className="gap-1">
                             <FieldLabel
                                 htmlFor={`courier-${order.id}`}
@@ -239,7 +241,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                 id={`courier-${order.id}`}
                                 value={data.courier_name}
                                 onChange={(e) =>
-                                    setData("courier_name", e.target.value)
+                                    setData('courier_name', e.target.value)
                                 }
                                 placeholder="JNE, J&T, SiCepat..."
                                 className="h-8 text-xs"
@@ -257,13 +259,13 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                 id={`resi-${order.id}`}
                                 value={data.tracking_number}
                                 onChange={(e) =>
-                                    setData("tracking_number", e.target.value)
+                                    setData('tracking_number', e.target.value)
                                 }
                                 placeholder="Masukkan resi..."
-                                className="h-8 text-xs font-mono"
+                                className="h-8 font-mono text-xs"
                             />
                             {errors.tracking_number && (
-                                <span className="text-destructive text-[11px]">
+                                <span className="text-[11px] text-destructive">
                                     {errors.tracking_number}
                                 </span>
                             )}
@@ -281,7 +283,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             id={`notes-${order.id}`}
                             value={data.admin_notes}
                             onChange={(e) =>
-                                setData("admin_notes", e.target.value)
+                                setData('admin_notes', e.target.value)
                             }
                             placeholder="Catatan untuk pembeli / internal..."
                             className="h-8 text-xs"
@@ -294,8 +296,8 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             size="sm"
                             variant="secondary"
                             disabled={processing}
-                            onClick={() => handleOrderStatus("processing")}
-                            className="cursor-pointer h-8 text-xs"
+                            onClick={() => handleOrderStatus('processing')}
+                            className="h-8 cursor-pointer text-xs"
                         >
                             Proses / Kemas
                         </Button>
@@ -304,8 +306,8 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             type="button"
                             size="sm"
                             disabled={processing}
-                            onClick={() => handleOrderStatus("shipped")}
-                            className="cursor-pointer gap-1 h-8 text-xs"
+                            onClick={() => handleOrderStatus('shipped')}
+                            className="h-8 cursor-pointer gap-1 text-xs"
                         >
                             <Truck className="h-3.5 w-3.5" />
                             Kirim (Resi)
@@ -316,15 +318,15 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             size="sm"
                             variant="outline"
                             disabled={processing}
-                            onClick={() => handleOrderStatus("delivered")}
-                            className="cursor-pointer h-8 text-xs"
+                            onClick={() => handleOrderStatus('delivered')}
+                            className="h-8 cursor-pointer text-xs"
                         >
                             Selesai
                         </Button>
 
-                        {order.order_status !== "cancelled" && (
+                        {order.order_status !== 'cancelled' && (
                             <ConfirmationAlert
-                                handle={() => handleOrderStatus("cancelled")}
+                                handle={() => handleOrderStatus('cancelled')}
                                 title="Batalkan Pesanan Ini?"
                                 desc="Membatalkan pesanan akan otomatis mengembalikan stok produk/varian ke inventaris."
                             >
@@ -333,7 +335,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                     size="sm"
                                     variant="destructive"
                                     disabled={processing}
-                                    className="cursor-pointer gap-1 h-8 text-xs"
+                                    className="h-8 cursor-pointer gap-1 text-xs"
                                 >
                                     <XCircle className="h-3.5 w-3.5" />
                                     Batalkan Order
@@ -351,25 +353,25 @@ const columnHelper = createColumnHelper<DataTableFeatures, AdminOrderRecord>();
 
 export const columns = columnHelper.columns([
     columnHelper.display({
-        id: "no",
-        header: "No",
+        id: 'no',
+        header: 'No',
         cell: ({ row, table }) => (
             <span>{table.getFilteredRowModel().rows.indexOf(row) + 1}</span>
         ),
     }),
-    columnHelper.accessor("order_code", {
-        header: "Kode Order",
+    columnHelper.accessor('order_code', {
+        header: 'Kode Order',
         cell: ({ row }) => (
-            <span className="font-mono font-bold text-xs text-primary">
+            <span className="font-mono text-xs font-bold text-primary">
                 {row.original.order_code}
             </span>
         ),
     }),
-    columnHelper.accessor("customer_name", {
-        header: "Pembeli",
+    columnHelper.accessor('customer_name', {
+        header: 'Pembeli',
         cell: ({ row }) => (
             <div className="space-y-0.5">
-                <div className="font-semibold text-xs">
+                <div className="text-xs font-semibold">
                     {row.original.customer_name}
                 </div>
                 <div className="text-[11px] text-muted-foreground">
@@ -378,62 +380,63 @@ export const columns = columnHelper.columns([
             </div>
         ),
     }),
-    columnHelper.accessor("total_amount", {
-        header: "Total",
+    columnHelper.accessor('total_amount', {
+        header: 'Total',
         cell: ({ row }) => (
-            <span className="font-extrabold text-xs">
+            <span className="text-xs font-extrabold">
                 {formatRupiah(row.original.total_amount)}
             </span>
         ),
     }),
-    columnHelper.accessor("payment_status", {
-        header: "Pembayaran",
+    columnHelper.accessor('payment_status', {
+        header: 'Pembayaran',
         cell: ({ row }) => (
             <div className="flex items-center gap-1.5">
                 <Badge
                     variant={
-                        row.original.payment_status === "paid"
-                            ? "default"
-                            : row.original.payment_status === "expired"
-                              ? "destructive"
-                              : "outline"
+                        row.original.payment_status === 'paid'
+                            ? 'default'
+                            : row.original.payment_status === 'expired'
+                              ? 'destructive'
+                              : 'outline'
                     }
                     className="text-[10px]"
                 >
                     {row.original.payment_status}
                 </Badge>
                 <span className="text-[10px] text-muted-foreground uppercase">
-                    {row.original.payment_gateway || row.original.payment_method}
+                    {row.original.payment_gateway ||
+                        row.original.payment_method}
                 </span>
             </div>
         ),
     }),
-    columnHelper.accessor("order_status", {
-        header: "Status",
+    columnHelper.accessor('order_status', {
+        header: 'Status',
         cell: ({ row }) => (
             <Badge
                 variant={
-                    row.original.order_status === "cancelled"
-                        ? "destructive"
-                        : "secondary"
+                    row.original.order_status === 'cancelled'
+                        ? 'destructive'
+                        : 'secondary'
                 }
-                className="text-[10px] uppercase font-bold"
+                className="text-[10px] font-bold uppercase"
             >
                 {row.original.order_status}
             </Badge>
         ),
     }),
-    columnHelper.accessor("created_at", {
-        header: "Tanggal",
+    columnHelper.accessor('created_at', {
+        header: 'Tanggal',
         cell: ({ row }) => (
             <span className="text-xs text-muted-foreground">
-                {row.original.created_at || "-"}
+                {row.original.created_at || '-'}
             </span>
         ),
     }),
     columnHelper.display({
-        id: "action",
-        header: "Action",
+        id: 'action',
+        header: 'Action',
         cell: ({ row }) => <ManageOrderModal order={row.original} />,
     }),
 ]);

@@ -1,7 +1,7 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button } from "@/components/ui/button";
-import { ShieldAlert, ArrowLeft } from "lucide-react";
-import { dashboard } from "@/routes";
+import { Head, Link } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { dashboard } from '@/routes';
 
 export default function Forbidden() {
     return (
@@ -27,14 +27,20 @@ export default function Forbidden() {
 
                     {/* Deskripsi */}
                     <p className="text-sm text-muted-foreground">
-                        Maaf, kamu tidak memiliki izin yang cukup untuk melihat halaman atau melakukan tindakan ini.
+                        Maaf, kamu tidak memiliki izin yang cukup untuk melihat
+                        halaman atau melakukan tindakan ini.
                     </p>
 
                     {/* Tombol Aksi */}
-                    <div className="flex items-center gap-2 mt-4">
-                        <Button asChild variant="default" className="cursor-pointer">
+                    <div className="mt-4 flex items-center gap-2">
+                        <Button
+                            asChild
+                            variant="default"
+                            className="cursor-pointer"
+                        >
                             <Link href={dashboard()}>
-                                <ArrowLeft className="mr-2 h-4 w-4" /> Kembali ke Dashboard
+                                <ArrowLeft className="mr-2 h-4 w-4" /> Kembali
+                                ke Dashboard
                             </Link>
                         </Button>
                     </div>

@@ -8,8 +8,8 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { ReactNode } from "react";
+} from '@/components/ui/alert-dialog';
+import { ReactNode } from 'react';
 
 export function ConfirmationAlert({
     children,
@@ -34,7 +34,10 @@ export function ConfirmationAlert({
                     <AlertDialogCancel className="cursor-pointer">
                         Cancel
                     </AlertDialogCancel>
-                    <AlertDialogAction onClick={handle} className="cursor-pointer">
+                    <AlertDialogAction
+                        onClick={handle}
+                        className="cursor-pointer"
+                    >
                         Continue
                     </AlertDialogAction>
                 </AlertDialogFooter>

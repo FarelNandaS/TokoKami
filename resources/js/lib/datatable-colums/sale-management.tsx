@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper } from '@tanstack/react-table';
 
-import { type DataTableFeatures } from "@/lib/data-table-features";
-import { product, productVariant } from "./product-management";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import { router } from "@inertiajs/react";
-import { deleteSale } from "@/routes";
-import { ConfirmationAlert } from "@/components/confirmationAlert";
+import { type DataTableFeatures } from '@/lib/data-table-features';
+import { product, productVariant } from './product-management';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { router } from '@inertiajs/react';
+import { deleteSale } from '@/routes';
+import { ConfirmationAlert } from '@/components/confirmationAlert';
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
@@ -27,23 +27,23 @@ export type ProductSale = {
 };
 
 const getVariantSearchLabel = (variant?: productVariant | null): string => {
-    if (!variant) return "";
+    if (!variant) return '';
 
     const attrValues = variant.attribute_values
         ?.map((av) => av.value)
         .filter(Boolean);
 
     if (attrValues && attrValues.length > 0) {
-        return attrValues.join(" ");
+        return attrValues.join(' ');
     }
 
-    return variant.sku ?? "";
+    return variant.sku ?? '';
 };
 
 const formatRupiah = (amount: number) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
+    new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
         maximumFractionDigits: 0,
     }).format(amount);
 
@@ -51,22 +51,22 @@ const formatDateShort = (dateStr?: string | null) => {
     if (!dateStr) return null;
     const d = new Date(dateStr);
     if (Number.isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
+    return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
     });
 };
 
 const handleDelete = (id: number) => {
-    toast.info("Deleting promo...");
+    toast.info('Deleting promo...');
 
     router.delete(deleteSale().url, {
         data: { id },
         preserveScroll: false,
         onError: (error) => {
-            console.error("Gagal menghapus promo: ", error);
-            toast.error("Gagal menghapus promo");
+            console.error('Gagal menghapus promo: ', error);
+            toast.error('Gagal menghapus promo');
         },
     });
 };
@@ -76,11 +76,11 @@ const columnHelper = createColumnHelper<DataTableFeatures, ProductSale>();
 
 export const columns = columnHelper.columns([
     columnHelper.display({
-        id: "no",
-        header: "No",
+        id: 'no',
+        header: 'No',
         cell: ({ row, table }) => {
             return (
-                <span className="text-muted-foreground font-medium">
+                <span className="font-medium text-muted-foreground">
                     {table.getFilteredRowModel().rows.indexOf(row) + 1}
                 </span>
             );
@@ -88,13 +88,13 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor(
         (row) => {
-            const productName = row.product?.name ?? "";
+            const productName = row.product?.name ?? '';
             const variantLabel = getVariantSearchLabel(row.variant);
             return `${productName} ${variantLabel}`.trim();
         },
         {
-            id: "name",
-            header: "Name",
+            id: 'name',
+            header: 'Name',
             cell: ({ row }) => {
                 const prod = row.original.product;
                 const variantLabel = getVariantSearchLabel(
@@ -103,7 +103,7 @@ export const columns = columnHelper.columns([
 
                 return (
                     <div className="flex flex-col">
-                        <span>{prod?.name ?? "-"}</span>
+                        <span>{prod?.name ?? '-'}</span>
                         {variantLabel && (
                             <span className="text-xs text-muted-foreground">
                                 {variantLabel}
@@ -115,8 +115,8 @@ export const columns = columnHelper.columns([
         },
     ),
     columnHelper.display({
-        id: "normal_price",
-        header: "Normal Price",
+        id: 'normal_price',
+        header: 'Normal Price',
         cell: ({ row }) => {
             const { product: prod, variant } = row.original;
             const normalPrice = variant?.price ?? prod?.price ?? 0;
@@ -128,8 +128,8 @@ export const columns = columnHelper.columns([
             );
         },
     }),
-    columnHelper.accessor("sale_price", {
-        header: "Harga Diskon",
+    columnHelper.accessor('sale_price', {
+        header: 'Harga Diskon',
         cell: ({ row }) => {
             const {
                 product: prod,
@@ -163,8 +163,8 @@ export const columns = columnHelper.columns([
         },
     }),
     columnHelper.display({
-        id: "period",
-        header: "Periode",
+        id: 'period',
+        header: 'Periode',
         cell: ({ row }) => {
             const start = formatDateShort(row.original.start_sale);
             const end = formatDateShort(row.original.end_sale);
@@ -179,14 +179,14 @@ export const columns = columnHelper.columns([
 
             return (
                 <span className="text-xs text-muted-foreground">
-                    {start ?? "Sekarang"} – {end ?? "Seterusnya"}
+                    {start ?? 'Sekarang'} – {end ?? 'Seterusnya'}
                 </span>
             );
         },
     }),
     columnHelper.display({
-        id: "action",
-        header: "Action",
+        id: 'action',
+        header: 'Action',
         cell: ({ row }) => {
             const item = row.original;
 

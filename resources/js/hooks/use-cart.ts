@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-const STORAGE_KEY = "tokokami_cart";
-const CART_EVENT = "tokokami:cart-updated";
+const STORAGE_KEY = 'tokokami_cart';
+const CART_EVENT = 'tokokami:cart-updated';
 
 export interface CartStorageItem {
     productId: number;
@@ -10,7 +10,7 @@ export interface CartStorageItem {
 }
 
 function readCart(): CartStorageItem[] {
-    if (typeof window === "undefined") return [];
+    if (typeof window === 'undefined') return [];
     try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return [];
@@ -26,23 +26,28 @@ function readCart(): CartStorageItem[] {
                         : Number(item.variantId),
                 quantity: Math.max(1, Number(item?.quantity) || 1),
             }))
-            .filter((item) => !Number.isNaN(item.productId) && item.productId > 0);
+            .filter(
+                (item) => !Number.isNaN(item.productId) && item.productId > 0,
+            );
     } catch {
         return [];
     }
 }
 
 function writeCart(items: CartStorageItem[]) {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     window.dispatchEvent(new Event(CART_EVENT));
 }
 
 export function isSameCartItem(
-    a: Pick<CartStorageItem, "productId" | "variantId">,
-    b: Pick<CartStorageItem, "productId" | "variantId">,
+    a: Pick<CartStorageItem, 'productId' | 'variantId'>,
+    b: Pick<CartStorageItem, 'productId' | 'variantId'>,
 ): boolean {
-    return a.productId === b.productId && (a.variantId ?? null) === (b.variantId ?? null);
+    return (
+        a.productId === b.productId &&
+        (a.variantId ?? null) === (b.variantId ?? null)
+    );
 }
 
 export function useCart() {
@@ -52,11 +57,11 @@ export function useCart() {
         const sync = () => setItems(readCart());
 
         window.addEventListener(CART_EVENT, sync);
-        window.addEventListener("storage", sync);
+        window.addEventListener('storage', sync);
 
         return () => {
             window.removeEventListener(CART_EVENT, sync);
-            window.removeEventListener("storage", sync);
+            window.removeEventListener('storage', sync);
         };
     }, []);
 
@@ -77,7 +82,7 @@ export function useCart() {
             if (idx >= 0) {
                 const combined = current[idx].quantity + safeQtyToAdd;
                 const finalQty =
-                    typeof maxStock === "number" && maxStock > 0
+                    typeof maxStock === 'number' && maxStock > 0
                         ? Math.min(combined, maxStock)
                         : combined;
 
@@ -86,11 +91,14 @@ export function useCart() {
                 );
             } else {
                 const finalQty =
-                    typeof maxStock === "number" && maxStock > 0
+                    typeof maxStock === 'number' && maxStock > 0
                         ? Math.min(safeQtyToAdd, maxStock)
                         : safeQtyToAdd;
 
-                next = [...current, { productId, variantId, quantity: finalQty }];
+                next = [
+                    ...current,
+                    { productId, variantId, quantity: finalQty },
+                ];
             }
 
             writeCart(next);
@@ -117,7 +125,7 @@ export function useCart() {
             }
 
             const finalQty =
-                typeof maxStock === "number" && maxStock > 0
+                typeof maxStock === 'number' && maxStock > 0
                     ? Math.min(quantity, maxStock)
                     : quantity;
 

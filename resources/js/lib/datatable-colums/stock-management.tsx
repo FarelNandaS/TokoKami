@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper } from '@tanstack/react-table';
 
-import { type DataTableFeatures } from "@/lib/data-table-features";
-import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { Diff, SlidersHorizontal } from "lucide-react";
-import { FormEvent, useState } from "react";
-import { useForm } from "@inertiajs/react";
-import { adjustStock } from "@/routes";
-import { toast } from "sonner";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { type DataTableFeatures } from '@/lib/data-table-features';
+import { Modal } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { SlidersHorizontal } from 'lucide-react';
+import { FormEvent, useState } from 'react';
+import { useForm } from '@inertiajs/react';
+import { adjustStock } from '@/routes';
+import { toast } from 'sonner';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
@@ -44,7 +44,7 @@ function AdjustStockModal({ product }: { product: Stock }) {
         if (!open) {
             reset();
         } else {
-            setData("variants", product.variants || []);
+            setData('variants', product.variants || []);
         }
     };
 
@@ -52,7 +52,7 @@ function AdjustStockModal({ product }: { product: Stock }) {
         const updated = data.variants.map((v) =>
             v.id === variantId ? { ...v, stock: newStock } : v,
         );
-        setData("variants", updated);
+        setData('variants', updated);
     };
 
     const handleSubmit = (e: FormEvent) => {
@@ -64,8 +64,8 @@ function AdjustStockModal({ product }: { product: Stock }) {
                 setIsOpen(false);
             },
             onError: (error) => {
-                console.error("Gagal mengubah stock product: ", error);
-                toast.error("Gagal mengubah stock product!");
+                console.error('Gagal mengubah stock product: ', error);
+                toast.error('Gagal mengubah stock product!');
             },
         });
     };
@@ -89,18 +89,25 @@ function AdjustStockModal({ product }: { product: Stock }) {
                 <FieldGroup className="gap-4">
                     {/* KONDISI 1: Jika produk punya varian, tampilkan tabel varian */}
                     {product.has_variants ? (
-                        <div className="border rounded-md overflow-hidden">
-                            <table className="w-full text-xs text-left">
-                                <thead className="bg-muted text-muted-foreground border-b">
+                        <div className="overflow-hidden rounded-md border">
+                            <table className="w-full text-left text-xs">
+                                <thead className="border-b bg-muted text-muted-foreground">
                                     <tr>
-                                        <th className="p-2.5">Kombinasi Varian</th>
+                                        <th className="p-2.5">
+                                            Kombinasi Varian
+                                        </th>
                                         <th className="p-2.5">SKU</th>
-                                        <th className="p-2.5 w-32">Stok Varian</th>
+                                        <th className="w-32 p-2.5">
+                                            Stok Varian
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {data.variants.map((variant) => (
-                                        <tr key={variant.id} className="border-b">
+                                        <tr
+                                            key={variant.id}
+                                            className="border-b"
+                                        >
                                             <td className="p-2.5 font-medium">
                                                 {variant.combination}
                                             </td>
@@ -115,7 +122,9 @@ function AdjustStockModal({ product }: { product: Stock }) {
                                                     onChange={(e) =>
                                                         handleVariantStockChange(
                                                             variant.id,
-                                                            Number(e.target.value)
+                                                            Number(
+                                                                e.target.value,
+                                                            ),
                                                         )
                                                     }
                                                     className="h-8 text-xs"
@@ -131,14 +140,18 @@ function AdjustStockModal({ product }: { product: Stock }) {
                         <Field className="gap-2">
                             <FieldLabel htmlFor="stock" className="gap-0">
                                 Jumlah Stok Produk
-                                <span className="text-lg text-destructive">*</span>
+                                <span className="text-lg text-destructive">
+                                    *
+                                </span>
                             </FieldLabel>
                             <Input
                                 id="stock"
                                 type="number"
                                 min="0"
                                 value={data.stock}
-                                onChange={(e) => setData("stock", Number(e.target.value))}
+                                onChange={(e) =>
+                                    setData('stock', Number(e.target.value))
+                                }
                                 placeholder="Masukkan jumlah stok"
                                 required
                             />
@@ -151,7 +164,7 @@ function AdjustStockModal({ product }: { product: Stock }) {
                             disabled={processing}
                             className="cursor-pointer"
                         >
-                            {processing ? "Saving..." : "Save Changes"}
+                            {processing ? 'Saving...' : 'Save Changes'}
                         </Button>
                     </div>
                 </FieldGroup>
@@ -165,8 +178,8 @@ const columnHelper = createColumnHelper<DataTableFeatures, Stock>();
 
 export const columns = columnHelper.columns([
     columnHelper.display({
-        id: "no",
-        header: "No",
+        id: 'no',
+        header: 'No',
         cell: ({ row, table }) => {
             return (
                 <span className="text-center">
@@ -175,21 +188,21 @@ export const columns = columnHelper.columns([
             );
         },
     }),
-    columnHelper.accessor("name", {
-        header: "Name",
+    columnHelper.accessor('name', {
+        header: 'Name',
     }),
-    columnHelper.accessor("stock", {
-        header: "Stock",
+    columnHelper.accessor('stock', {
+        header: 'Stock',
     }),
     columnHelper.display({
-        id: "action",
-        header: "Action",
+        id: 'action',
+        header: 'Action',
         cell: ({ row }) => {
             const product = row.original as Stock;
 
             return (
-                <div className="flex flex-col md:flex-row gap-2">
-                    <AdjustStockModal product={product}/>
+                <div className="flex flex-col gap-2 md:flex-row">
+                    <AdjustStockModal product={product} />
                 </div>
             );
         },

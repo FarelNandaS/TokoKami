@@ -1,29 +1,34 @@
-import { DataTable } from "@/components/datatable";
-import { Button } from "@/components/ui/button";
-import { columns, Order } from "@/lib/datatable-colums/order-management";
-import { orderManagement } from "@/routes";
-import { Head } from "@inertiajs/react";
-import { useMemo, useState } from "react";
+import { DataTable } from '@/components/datatable';
+import { Button } from '@/components/ui/button';
+import {
+    columns,
+    AdminOrderRecord as Order,
+} from '@/lib/datatable-colums/order-management';
+import { orderManagement } from '@/routes';
+import { Head } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
 
 interface OrderManagementProps {
     orders: Order[];
 }
 
 const STATUS_TABS = [
-    { key: "all", label: "Semua" },
-    { key: "pending", label: "Pending" },
-    { key: "confirmed", label: "Dikonfirmasi" },
-    { key: "processing", label: "Dikemas" },
-    { key: "shipped", label: "Dikirim" },
-    { key: "delivered", label: "Selesai" },
-    { key: "cancelled", label: "Dibatalkan" },
+    { key: 'all', label: 'Semua' },
+    { key: 'pending', label: 'Pending' },
+    { key: 'confirmed', label: 'Dikonfirmasi' },
+    { key: 'processing', label: 'Dikemas' },
+    { key: 'shipped', label: 'Dikirim' },
+    { key: 'delivered', label: 'Selesai' },
+    { key: 'cancelled', label: 'Dibatalkan' },
 ];
 
-export default function OrderManagement({ orders = [] }: OrderManagementProps) {
-    const [statusFilter, setStatusFilter] = useState("all");
+export default function OrderManagement({ orders }: OrderManagementProps) {
+    const [statusFilter, setStatusFilter] = useState('all');
     const filteredOrders = useMemo(() => {
         if (statusFilter !== 'all') {
-            return orders.filter((order) => order.order_status === statusFilter);
+            return orders.filter(
+                (order) => order.order_status === statusFilter,
+            );
         }
 
         return orders;
@@ -40,8 +45,8 @@ export default function OrderManagement({ orders = [] }: OrderManagementProps) {
                     key={tab.key}
                     type="button"
                     size="sm"
-                    variant={statusFilter === tab.key ? "default" : "outline"}
-                    className="rounded-full text-xs h-8 cursor-pointer"
+                    variant={statusFilter === tab.key ? 'default' : 'outline'}
+                    className="h-8 cursor-pointer rounded-full text-xs"
                     onClick={() => handleStatusTabChange(tab.key)}
                 >
                     {tab.label}
@@ -64,13 +69,13 @@ export default function OrderManagement({ orders = [] }: OrderManagementProps) {
                 />
             </div>
         </>
-    )
+    );
 }
 
 OrderManagement.layout = {
     breadcrumbs: [
         {
-            title: "Order Management",
+            title: 'Order Management',
             href: orderManagement(),
         },
     ],

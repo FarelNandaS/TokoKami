@@ -1,5 +1,14 @@
 import { Link } from '@inertiajs/react';
-import { BadgePercent, Boxes, Image, LayoutGrid, Package, Package2, ShoppingBag, Tags, Users, Zap } from 'lucide-react';
+import {
+    BadgePercent,
+    Boxes,
+    Image,
+    LayoutGrid,
+    Package,
+    ShoppingBag,
+    Tags,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -12,7 +21,17 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { adminManagement, bannerSlider, categoryManagement, dashboard, home, orderManagement, productManagement, saleManagement, stockManagement } from '@/routes';
+import {
+    adminManagement,
+    bannerSlider,
+    categoryManagement,
+    dashboard,
+    home,
+    orderManagement,
+    productManagement,
+    saleManagement,
+    stockManagement,
+} from '@/routes';
 import { typeNavGroups } from '@/types';
 
 const navGroups: typeNavGroups = [
@@ -107,7 +126,13 @@ export function AppSidebar() {
 
             <SidebarContent>
                 {navGroups.map((navGroup, itemIndex) => {
-                    return <NavMain label={navGroup.label} items={navGroup.items} />
+                    return (
+                        <NavMain
+                            key={itemIndex}
+                            label={navGroup.label}
+                            items={navGroup.items}
+                        />
+                    );
                 })}
             </SidebarContent>
 

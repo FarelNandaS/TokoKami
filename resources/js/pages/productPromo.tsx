@@ -1,30 +1,21 @@
-import React, { useMemo, useRef, useState } from "react";
-import { Head, Link } from "@inertiajs/react";
-import {
-    Search,
-    ShoppingBag,
-    Heart,
-    ChevronRight,
-    Plus,
-    Tag,
-    SlidersHorizontal,
-    Zap,
-} from "lucide-react";
+import React, { useMemo, useRef, useState } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import { Search, Heart, Plus, Tag, SlidersHorizontal, Zap } from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
-} from "@/components/ui/select";
-import { SelectValue } from "@radix-ui/react-select";
-import { productDetail } from "@/routes";
-import { useWishlist } from "@/hooks/use-whislist";
-import { useCart } from "@/hooks/use-cart";
+} from '@/components/ui/select';
+import { SelectValue } from '@radix-ui/react-select';
+import { productDetail } from '@/routes';
+import { useWishlist } from '@/hooks/use-whislist';
+import { useCart } from '@/hooks/use-cart';
 
 interface Category {
     id: number;
@@ -42,7 +33,7 @@ interface PromoProductItem {
     discountPercentage?: number | null;
     isOnSale?: boolean;
     stock?: number;
-    hasVariants: boolean | false;
+    hasVariants: boolean;
     category: Category[];
 }
 
@@ -51,16 +42,15 @@ interface PromoPageProps {
     categories?: Category[];
 }
 
-type PromoSortOption = "discount" | "latest" | "price-asc" | "price-desc";
+type PromoSortOption = 'discount' | 'latest' | 'price-asc' | 'price-desc';
 
 export default function ProductsPromo({
-    products = [],
+    products,
     categories = [],
 }: PromoPageProps) {
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState<string>("all");
-    const [sortBy, setSortBy] = useState<PromoSortOption>("discount");
-    const [cartCount, setCartCount] = useState(2);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState<string>('all');
+    const [sortBy, setSortBy] = useState<PromoSortOption>('discount');
 
     const { isWishlisted, toggleWishlist } = useWishlist();
     const { addItem } = useCart();
@@ -106,9 +96,9 @@ export default function ProductsPromo({
     };
 
     const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(amount);
     };
@@ -148,7 +138,7 @@ export default function ProductsPromo({
                 item.category?.some((c) => c.name.toLowerCase().includes(q));
 
             const matchesCategory =
-                selectedCategory === "all" ||
+                selectedCategory === 'all' ||
                 item.category?.some(
                     (c) =>
                         String(c.id) === selectedCategory ||
@@ -160,13 +150,13 @@ export default function ProductsPromo({
 
         return [...result].sort((a, b) => {
             switch (sortBy) {
-                case "price-asc":
+                case 'price-asc':
                     return a.price - b.price;
-                case "price-desc":
+                case 'price-desc':
                     return b.price - a.price;
-                case "latest":
+                case 'latest':
                     return b.id - a.id;
-                case "discount":
+                case 'discount':
                 default:
                     return (
                         (b.discountPercentage ?? 0) -
@@ -177,40 +167,40 @@ export default function ProductsPromo({
     }, [promoItems, searchQuery, selectedCategory, sortBy]);
 
     const resetFilters = () => {
-        setSearchQuery("");
-        setSelectedCategory("all");
-        setSortBy("discount");
+        setSearchQuery('');
+        setSelectedCategory('all');
+        setSortBy('discount');
     };
 
     return (
         <>
             <Head title="Promo & Diskon - TokoKami" />
 
-            <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+            <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
                 {/* ==================== MAIN PROMO CATALOG ==================== */}
-                <main className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1 space-y-6">
+                <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
                     {/* Breadcrumb & Header */}
                     <div className="space-y-2">
-                        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                             <div className="space-y-1">
-                                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-destructive bg-destructive/10 px-3 py-1 rounded-full">
+                                <div className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1 text-xs font-bold text-destructive">
                                     <Zap className="h-3.5 w-3.5 fill-destructive" />
                                     Penawaran Spesial Aktif
                                 </div>
-                                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                                <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
                                     Semua Produk Promo
                                 </h1>
                                 <p className="text-sm text-muted-foreground">
-                                    Menampilkan{" "}
+                                    Menampilkan{' '}
                                     <span className="font-semibold text-foreground">
                                         {filteredProducts.length}
-                                    </span>{" "}
+                                    </span>{' '}
                                     produk dengan potongan harga.
                                 </p>
                             </div>
 
                             {/* Search Mobile */}
-                            <div className="relative md:hidden w-full">
+                            <div className="relative w-full md:hidden">
                                 <Input
                                     type="text"
                                     value={searchQuery}
@@ -218,28 +208,28 @@ export default function ProductsPromo({
                                         setSearchQuery(e.target.value)
                                     }
                                     placeholder="Cari produk promo..."
-                                    className="w-full pl-10 pr-4 h-10 rounded-xl"
+                                    className="h-10 w-full rounded-xl pr-4 pl-10"
                                 />
-                                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             </div>
                         </div>
                     </div>
 
                     {/* Filter & Sort Bar */}
-                    <div className="bg-card border border-border rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4 lg:flex-row lg:items-center">
                         <div
                             ref={categoryScrollRef}
                             onMouseDown={handleCategoryMouseDown}
                             onMouseMove={handleCategoryMouseMove}
                             onMouseUp={stopCategoryDragging}
                             onMouseLeave={stopCategoryDragging}
-                            className={`flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 select-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+                            className={`flex [scrollbar-width:none] items-center gap-2 overflow-x-auto pb-1 select-none [-ms-overflow-style:none] lg:pb-0 [&::-webkit-scrollbar]:hidden ${
                                 isDraggingCategory
-                                    ? "cursor-grabbing"
-                                    : "cursor-grab"
+                                    ? 'cursor-grabbing'
+                                    : 'cursor-grab'
                             }`}
                         >
-                            <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1 shrink-0 mr-1">
+                            <span className="mr-1 flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
                                 <SlidersHorizontal className="h-3.5 w-3.5" />
                                 Kategori:
                             </span>
@@ -247,14 +237,14 @@ export default function ProductsPromo({
                                 type="button"
                                 size="sm"
                                 variant={
-                                    selectedCategory === "all"
-                                        ? "default"
-                                        : "outline"
+                                    selectedCategory === 'all'
+                                        ? 'default'
+                                        : 'outline'
                                 }
-                                className="rounded-full h-8 text-xs shrink-0"
+                                className="h-8 shrink-0 rounded-full text-xs"
                                 onClick={() => {
                                     if (hasDraggedRef.current) return;
-                                    setSelectedCategory("all");
+                                    setSelectedCategory('all');
                                 }}
                             >
                                 Semua
@@ -267,8 +257,8 @@ export default function ProductsPromo({
                                         key={cat.id}
                                         type="button"
                                         size="sm"
-                                        variant={active ? "default" : "outline"}
-                                        className="rounded-full h-8 text-xs shrink-0"
+                                        variant={active ? 'default' : 'outline'}
+                                        className="h-8 shrink-0 rounded-full text-xs"
                                         onClick={() => {
                                             if (hasDraggedRef.current) return;
                                             setSelectedCategory(val);
@@ -280,7 +270,7 @@ export default function ProductsPromo({
                             })}
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex shrink-0 items-center gap-2">
                             <Select
                                 value={sortBy}
                                 onValueChange={(val) =>
@@ -288,7 +278,7 @@ export default function ProductsPromo({
                                 }
                                 aria-label="Urutkan promo"
                             >
-                                <SelectTrigger className="h-8 rounded-full border border-input bg-background px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring">
+                                <SelectTrigger className="h-8 rounded-full border border-input bg-background px-3 text-xs font-medium focus:ring-2 focus:ring-ring focus:outline-none">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -311,14 +301,14 @@ export default function ProductsPromo({
 
                     {/* Grid Produk Promo */}
                     {filteredProducts.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-16 px-4 rounded-3xl border border-dashed border-border bg-card/50 text-center space-y-3">
-                            <div className="h-14 w-14 rounded-2xl bg-destructive/10 flex items-center justify-center text-destructive">
+                        <div className="flex flex-col items-center justify-center space-y-3 rounded-3xl border border-dashed border-border bg-card/50 px-4 py-16 text-center">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
                                 <Tag className="h-7 w-7" />
                             </div>
-                            <h2 className="font-bold text-lg">
+                            <h2 className="text-lg font-bold">
                                 Belum Ada Promo yang Cocok
                             </h2>
-                            <p className="text-xs text-muted-foreground max-w-sm">
+                            <p className="max-w-sm text-xs text-muted-foreground">
                                 Coba ubah kata kunci pencarian atau reset filter
                                 kategori.
                             </p>
@@ -333,35 +323,35 @@ export default function ProductsPromo({
                             </Button>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                             {filteredProducts.map((product) => {
                                 const isOutOfStock =
-                                    typeof product.stock === "number" &&
+                                    typeof product.stock === 'number' &&
                                     product.stock <= 0;
 
                                 return (
                                     <Link href={productDetail(product.id)}>
                                         <Card
                                             key={product.id}
-                                            className="group overflow-hidden rounded-2xl border-border bg-card shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-0 p-0"
+                                            className="group flex flex-col gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 shadow-sm transition-all duration-300 hover:shadow-md"
                                         >
                                             <div className="relative aspect-square overflow-hidden bg-muted">
                                                 <img
                                                     src={product.image}
                                                     alt={product.name}
-                                                    className={`object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                                                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                         isOutOfStock
-                                                            ? "opacity-60"
-                                                            : ""
+                                                            ? 'opacity-60'
+                                                            : ''
                                                     }`}
                                                 />
 
-                                                <Badge className="absolute top-3 left-3 bg-destructive text-destructive-foreground font-bold text-[11px] px-2 py-0.5 rounded-full shadow-sm">
+                                                <Badge className="absolute top-3 left-3 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-destructive-foreground shadow-sm">
                                                     {product.discountPercentage
                                                         ? `-${product.discountPercentage}%`
                                                         : product.originalPrice
                                                           ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                          : "SALE"}
+                                                          : 'SALE'}
                                                 </Badge>
 
                                                 {isOutOfStock && (
@@ -382,28 +372,28 @@ export default function ProductsPromo({
                                                             product.id,
                                                         );
                                                     }}
-                                                    className="absolute top-3 right-3 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background text-foreground h-8 w-8"
+                                                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background"
                                                 >
                                                     <Heart
                                                         className={`h-4 w-4 transition-colors ${
                                                             isWishlisted(
                                                                 product.id,
                                                             )
-                                                                ? "fill-rose-500 text-rose-500"
-                                                                : "text-foreground"
+                                                                ? 'fill-rose-500 text-rose-500'
+                                                                : 'text-foreground'
                                                         }`}
                                                     />
                                                 </Button>
                                             </div>
 
-                                            <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                                            <CardContent className="flex flex-1 flex-col justify-between space-y-3 p-4">
                                                 <div>
-                                                    <div className="flex flex-wrap gap-1 mb-1.5">
+                                                    <div className="mb-1.5 flex flex-wrap gap-1">
                                                         {product.category?.map(
                                                             (cat) => (
                                                                 <span
                                                                     key={cat.id}
-                                                                    className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground"
+                                                                    className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                                                 >
                                                                     #{cat.name}
                                                                 </span>
@@ -414,13 +404,13 @@ export default function ProductsPromo({
                                                     <Link
                                                         href={`/product/${product.id}`}
                                                     >
-                                                        <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                                                        <h3 className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary">
                                                             {product.name}
                                                         </h3>
                                                     </Link>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                                                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                     <div>
                                                         <div className="text-base font-extrabold text-foreground">
                                                             {formatRupiah(
@@ -443,13 +433,18 @@ export default function ProductsPromo({
                                                         size="icon"
                                                         disabled={isOutOfStock}
                                                         onClick={(e) => {
-                                                            if (!product.hasVariants) {
+                                                            if (
+                                                                !product.hasVariants
+                                                            ) {
                                                                 e.preventDefault();
                                                                 e.stopPropagation();
-                                                                addItem(product.id, 1);
+                                                                addItem(
+                                                                    product.id,
+                                                                    1,
+                                                                );
                                                             }
                                                         }}
-                                                        className="cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-9 w-9 shrink-0"
+                                                        className="h-9 w-9 shrink-0 cursor-pointer rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
                                                     >
                                                         <Plus className="h-5 w-5" />
                                                         <span className="sr-only">

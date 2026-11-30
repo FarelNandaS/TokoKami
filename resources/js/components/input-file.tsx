@@ -1,5 +1,5 @@
-import React, { ChangeEvent, useRef, useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import React, { ChangeEvent, useRef, useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import {
     Attachment,
     AttachmentAction,
@@ -8,8 +8,8 @@ import {
     AttachmentDescription,
     AttachmentMedia,
     AttachmentTitle,
-} from "@/components/ui/attachment";
-import { FileTextIcon, XIcon } from "lucide-react";
+} from '@/components/ui/attachment';
+import { FileTextIcon, XIcon } from 'lucide-react';
 
 export interface ExistingFile {
     id: number;
@@ -19,7 +19,10 @@ export interface ExistingFile {
     isImage: boolean;
 }
 
-interface FileUploadInputProps extends Omit<React.ComponentPropsWithRef<'input'>, 'value' | 'onChange'> {
+interface FileUploadInputProps extends Omit<
+    React.ComponentPropsWithRef<'input'>,
+    'value' | 'onChange'
+> {
     value: File[];
     onChange: (files: File[]) => void;
     initialFiles?: ExistingFile[];
@@ -30,8 +33,8 @@ interface FileUploadInputProps extends Omit<React.ComponentPropsWithRef<'input'>
 }
 
 interface FilePreview {
-    id?: number; 
-    file?: File; 
+    id?: number;
+    file?: File;
     url: string;
     name: string;
     size: string;
@@ -45,7 +48,7 @@ export function InputFile({
     initialFiles = [],
     onRemoveExisting,
     error,
-    accept = "image/png, image/jpeg, image/jpg, image/webp, application/pdf",
+    accept = 'image/png, image/jpeg, image/jpg, image/webp, application/pdf',
     multiple = false, // Default-nya true (bisa banyak file)
     ...props
 }: FileUploadInputProps) {
@@ -90,11 +93,11 @@ export function InputFile({
                 Number(sizeInKb) > 1024
                     ? `${(Number(sizeInKb) / 1024).toFixed(1)} MB`
                     : `${sizeInKb} KB`;
-            const isImage = file.type.startsWith("image/");
+            const isImage = file.type.startsWith('image/');
 
             const newPreview: FilePreview = {
                 file,
-                url: isImage ? URL.createObjectURL(file) : "",
+                url: isImage ? URL.createObjectURL(file) : '',
                 name: file.name,
                 size: formattedSize,
                 isImage,
@@ -116,10 +119,10 @@ export function InputFile({
                     Number(sizeInKb) > 1024
                         ? `${(Number(sizeInKb) / 1024).toFixed(1)} MB`
                         : `${sizeInKb} KB`;
-                const isImage = file.type.startsWith("image/");
+                const isImage = file.type.startsWith('image/');
                 return {
                     file,
-                    url: isImage ? URL.createObjectURL(file) : "",
+                    url: isImage ? URL.createObjectURL(file) : '',
                     name: file.name,
                     size: formattedSize,
                     isImage,
@@ -130,7 +133,7 @@ export function InputFile({
             setPreviews((prev) => [...prev, ...mappedNew]);
         }
 
-        e.target.value = "";
+        e.target.value = '';
     };
 
     const handleRemove = (index: number) => {
@@ -142,10 +145,14 @@ export function InputFile({
             }
         } else {
             const newFilesOnly = previews.filter((p) => p.isNew);
-            const targetNewIndex = newFilesOnly.findIndex((p) => p.url === target.url);
+            const targetNewIndex = newFilesOnly.findIndex(
+                (p) => p.url === target.url,
+            );
 
             if (targetNewIndex !== -1) {
-                const updatedFiles = value.filter((_, idx) => idx !== targetNewIndex);
+                const updatedFiles = value.filter(
+                    (_, idx) => idx !== targetNewIndex,
+                );
                 onChange(updatedFiles);
             }
         }
@@ -168,18 +175,18 @@ export function InputFile({
 
             <div
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors cursor-pointer hover:bg-muted/50"
+                className="flex h-9 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors hover:bg-muted/50"
             >
-                <span className="text-muted-foreground truncate">
+                <span className="truncate text-muted-foreground">
                     {previews.length > 0
                         ? `${previews.length} file dipilih`
-                        : "Pilih file..."}
+                        : 'Pilih file...'}
                 </span>
                 <Button
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="h-7 text-xs px-2 pointer-events-none"
+                    className="pointer-events-none h-7 px-2 text-xs"
                 >
                     Browse
                 </Button>
@@ -187,7 +194,7 @@ export function InputFile({
 
             {error && <span className="text-xs text-destructive">{error}</span>}
 
-            <div className="flex flex-col gap-2 mt-1">
+            <div className="mt-1 flex flex-col gap-2">
                 {previews.map((item, index) => (
                     <Attachment key={index} className="w-full">
                         {item.isImage ? (
@@ -195,7 +202,7 @@ export function InputFile({
                                 <img
                                     src={item.url}
                                     alt={item.name}
-                                    className="w-full h-full object-cover"
+                                    className="h-full w-full object-cover"
                                 />
                             </AttachmentMedia>
                         ) : (
