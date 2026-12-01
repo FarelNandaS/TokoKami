@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
+import { useState, useEffect } from "react";
+import { Head, Link } from "@inertiajs/react";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 
 // Import Icons dari Lucide React
 import {
@@ -11,15 +11,17 @@ import {
     Plus,
     PackageX,
     Sparkles,
-} from 'lucide-react';
+} from "lucide-react";
 
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { Banner } from '@/lib/datatable-colums/banner-slider';
-import { productCatalog, productDetail, promo } from '@/routes';
-import { useWishlist } from '@/hooks/use-whislist';
-import { useCart } from '@/hooks/use-cart';
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Banner } from "@/lib/datatable-colums/banner-slider";
+import { productCatalog, productDetail, promo } from "@/routes";
+import { useWishlist } from "@/hooks/use-whislist";
+import { useCart } from "@/hooks/use-cart";
+import { productVariant } from "@/lib/datatable-colums/product-management";
+import { formatPriceRange, formatRupiah } from "@/lib/utils";
 
 // ==================== INTERFACES (Untuk Props CMS) ====================
 interface Category {
@@ -33,12 +35,17 @@ interface ProductItem {
     name: string;
     description: string;
     price: number;
+    minPrice?: number;
+    maxPrice?: number;
     image: string;
     originalPrice?: number | null;
+    originalMinPrice?: number | null;
+    originalMaxPrice?: number | null;
     discountPercentage?: number | null;
     isOnSale?: boolean;
     stock?: number;
     hasVariants: boolean;
+    variants?: productVariant[];
     category: Category[];
 }
 
@@ -63,18 +70,10 @@ export default function StorefrontHome({
 
     useEffect(() => {
         if (!emblaApi) return;
-        emblaApi.on('select', () => {
+        emblaApi.on("select", () => {
             setSelectedIndex(emblaApi.selectedScrollSnap());
         });
     }, [emblaApi]);
-
-    const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
 
     return (
         <>
@@ -105,7 +104,7 @@ export default function StorefrontHome({
                                             size="lg"
                                             className="rounded-full bg-primary px-8 font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90"
                                         >
-                                            Lihat Produk{' '}
+                                            Lihat Produk{" "}
                                             <ChevronRight className="ml-2 h-4 w-4" />
                                         </Button>
                                     </Link>
@@ -150,7 +149,7 @@ export default function StorefrontHome({
                                                                     className="rounded-full bg-primary px-8 font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90"
                                                                 >
                                                                     {banner.btn_text ??
-                                                                        'Cek Sekarang'}{' '}
+                                                                        "Cek Sekarang"}{" "}
                                                                     <ChevronRight className="ml-2 h-4 w-4" />
                                                                 </Button>
                                                             </Link>
@@ -164,7 +163,7 @@ export default function StorefrontHome({
                                                         src={`/storage/${banner.image_path}`}
                                                         alt={
                                                             banner.title ||
-                                                            'Banner TokoKami'
+                                                            "Banner TokoKami"
                                                         }
                                                         className="h-full w-full object-cover opacity-50 mix-blend-overlay"
                                                     />
@@ -204,8 +203,8 @@ export default function StorefrontHome({
                                             }
                                             className={`h-2 rounded-full transition-all duration-300 ${
                                                 selectedIndex === idx
-                                                    ? 'w-8 bg-primary'
-                                                    : 'w-2 bg-white/40'
+                                                    ? "w-8 bg-primary"
+                                                    : "w-2 bg-white/40"
                                             }`}
                                         />
                                     ))}
@@ -239,7 +238,7 @@ export default function StorefrontHome({
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                             {promoProducts.map((product) => {
                                 const isOutOfStock =
-                                    typeof product.stock === 'number' &&
+                                    typeof product.stock === "number" &&
                                     product.stock <= 0;
 
                                 return (
@@ -254,8 +253,8 @@ export default function StorefrontHome({
                                                     alt={product.name}
                                                     className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                         isOutOfStock
-                                                            ? 'opacity-60'
-                                                            : ''
+                                                            ? "opacity-60"
+                                                            : ""
                                                     }`}
                                                 />
 
@@ -264,7 +263,7 @@ export default function StorefrontHome({
                                                         ? `-${product.discountPercentage}%`
                                                         : product.originalPrice
                                                           ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                          : 'SALE'}
+                                                          : "SALE"}
                                                 </Badge>
 
                                                 {isOutOfStock && (
@@ -292,8 +291,8 @@ export default function StorefrontHome({
                                                             isWishlisted(
                                                                 product.id,
                                                             )
-                                                                ? 'fill-rose-500 text-rose-500'
-                                                                : 'text-foreground'
+                                                                ? "fill-rose-500 text-rose-500"
+                                                                : "text-foreground"
                                                         }`}
                                                     />
                                                 </Button>
@@ -322,16 +321,24 @@ export default function StorefrontHome({
                                                 <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                     <div>
                                                         <div className="text-base font-extrabold text-foreground">
-                                                            {formatRupiah(
+                                                            {formatPriceRange(
+                                                                product.minPrice,
+                                                                product.maxPrice,
                                                                 product.price,
                                                             )}
                                                         </div>
-                                                        {product.originalPrice &&
-                                                            product.originalPrice >
-                                                                product.price && (
+                                                        {product.isOnSale &&
+                                                            product.originalMinPrice &&
+                                                            product.originalMinPrice >
+                                                                (product.minPrice ??
+                                                                    product.price) && (
                                                                 <div className="text-xs text-muted-foreground line-through">
-                                                                    {formatRupiah(
-                                                                        product.originalPrice,
+                                                                    {formatPriceRange(
+                                                                        product.originalMinPrice,
+                                                                        product.originalMaxPrice ??
+                                                                            product.originalMinPrice,
+                                                                        product.originalPrice ??
+                                                                            0,
                                                                     )}
                                                                 </div>
                                                             )}
@@ -418,7 +425,7 @@ export default function StorefrontHome({
                                         product.originalPrice > product.price,
                                     );
                                 const isOutOfStock =
-                                    typeof product.stock === 'number' &&
+                                    typeof product.stock === "number" &&
                                     product.stock <= 0;
 
                                 return (
@@ -433,8 +440,8 @@ export default function StorefrontHome({
                                                     alt={product.name}
                                                     className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                         isOutOfStock
-                                                            ? 'opacity-60'
-                                                            : ''
+                                                            ? "opacity-60"
+                                                            : ""
                                                     }`}
                                                 />
 
@@ -444,7 +451,7 @@ export default function StorefrontHome({
                                                             ? `-${product.discountPercentage}%`
                                                             : product.originalPrice
                                                               ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                              : 'SALE'}
+                                                              : "SALE"}
                                                     </Badge>
                                                 )}
 
@@ -473,8 +480,8 @@ export default function StorefrontHome({
                                                             isWishlisted(
                                                                 product.id,
                                                             )
-                                                                ? 'fill-rose-500 text-rose-500'
-                                                                : 'text-foreground'
+                                                                ? "fill-rose-500 text-rose-500"
+                                                                : "text-foreground"
                                                         }`}
                                                     />
                                                 </Button>
@@ -503,16 +510,24 @@ export default function StorefrontHome({
                                                 <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                     <div>
                                                         <div className="text-base font-extrabold text-foreground">
-                                                            {formatRupiah(
+                                                            {formatPriceRange(
+                                                                product.minPrice,
+                                                                product.maxPrice,
                                                                 product.price,
                                                             )}
                                                         </div>
-                                                        {product.originalPrice &&
-                                                            product.originalPrice >
-                                                                product.price && (
+                                                        {product.isOnSale &&
+                                                            product.originalMinPrice &&
+                                                            product.originalMinPrice >
+                                                                (product.minPrice ??
+                                                                    product.price) && (
                                                                 <div className="text-xs text-muted-foreground line-through">
-                                                                    {formatRupiah(
-                                                                        product.originalPrice,
+                                                                    {formatPriceRange(
+                                                                        product.originalMinPrice,
+                                                                        product.originalMaxPrice ??
+                                                                            product.originalMinPrice,
+                                                                        product.originalPrice ??
+                                                                            0,
                                                                     )}
                                                                 </div>
                                                             )}

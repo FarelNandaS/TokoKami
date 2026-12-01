@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import { Heart, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Head, Link, router } from "@inertiajs/react";
+import { Heart, Plus, Trash2, ArrowRight } from "lucide-react";
 
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { useWishlist } from '@/hooks/use-whislist';
-import { useCart } from '@/hooks/use-cart';
-import { productDetail } from '@/routes';
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { useWishlist } from "@/hooks/use-whislist";
+import { useCart } from "@/hooks/use-cart";
+import { productDetail } from "@/routes";
+import { productVariant } from "@/lib/datatable-colums/product-management";
+import { formatPriceRange, formatRupiah } from "@/lib/utils";
 
 interface Category {
     id: number;
@@ -18,14 +20,19 @@ interface Category {
 interface WishlistProductItem {
     id: number;
     name: string;
-    description?: string | null;
+    description: string;
     price: number;
+    minPrice?: number;
+    maxPrice?: number;
     image: string;
     originalPrice?: number | null;
+    originalMinPrice?: number | null;
+    originalMaxPrice?: number | null;
     discountPercentage?: number | null;
     isOnSale?: boolean;
     stock?: number;
     hasVariants: boolean;
+    variants?: productVariant[];
     category: Category[];
 }
 
@@ -36,22 +43,22 @@ interface WishlistPageProps {
 export default function WishlistPage({ products = [] }: WishlistPageProps) {
     const { wishlistIds, removeWishlist, clearWishlist } = useWishlist();
 
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchQuery, setSearchQuery] = useState("");
     const [isSyncing, setIsSyncing] = useState(false);
-    const lastFetchedKeyRef = useRef<string>('');
+    const lastFetchedKeyRef = useRef<string>("");
 
     const { addItem } = useCart();
 
     // Sinkronkan ID di localStorage dengan data produk terbaru dari backend
     useEffect(() => {
-        const idsKey = wishlistIds.join(',');
+        const idsKey = wishlistIds.join(",");
 
         if (wishlistIds.length === 0) {
-            lastFetchedKeyRef.current = '';
+            lastFetchedKeyRef.current = "";
             return;
         }
 
-        const serverIdsKey = products.map((p) => p.id).join(',');
+        const serverIdsKey = products.map((p) => p.id).join(",");
         if (idsKey === serverIdsKey || idsKey === lastFetchedKeyRef.current) {
             return;
         }
@@ -60,25 +67,17 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
         setIsSyncing(true);
 
         router.get(
-            '/wishlist',
+            "/wishlist",
             { ids: idsKey },
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['products'],
+                only: ["products"],
                 onFinish: () => setIsSyncing(false),
             },
         );
     }, [wishlistIds, products]);
-
-    const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
 
     // Filter item yang masih ada di wishlistIds + filter pencarian navbar
     const visibleProducts = useMemo(() => {
@@ -97,15 +96,15 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
 
     const handleClearAll = () => {
         clearWishlist();
-        lastFetchedKeyRef.current = '';
+        lastFetchedKeyRef.current = "";
         router.get(
-            '/wishlist',
+            "/wishlist",
             {},
             {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['products'],
+                only: ["products"],
             },
         );
     };
@@ -179,13 +178,13 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                         <div className="space-y-1">
                             <h2 className="text-lg font-bold">
                                 {searchQuery
-                                    ? 'Produk Tidak Ditemukan di Wishlist'
-                                    : 'Wishlist Kamu Masih Kosong'}
+                                    ? "Produk Tidak Ditemukan di Wishlist"
+                                    : "Wishlist Kamu Masih Kosong"}
                             </h2>
                             <p className="max-w-sm text-xs text-muted-foreground">
                                 {searchQuery
-                                    ? 'Coba kata kunci lain atau hapus pencarian untuk melihat semua item tersimpan.'
-                                    : 'Klik ikon hati pada produk yang kamu suka untuk menyimpannya di sini.'}
+                                    ? "Coba kata kunci lain atau hapus pencarian untuk melihat semua item tersimpan."
+                                    : "Klik ikon hati pada produk yang kamu suka untuk menyimpannya di sini."}
                             </p>
                         </div>
                         {searchQuery ? (
@@ -193,7 +192,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => setSearchQuery('')}
+                                onClick={() => setSearchQuery("")}
                                 className="rounded-full"
                             >
                                 Reset Pencarian
@@ -218,7 +217,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                     product.originalPrice > product.price,
                                 );
                             const isOutOfStock =
-                                typeof product.stock === 'number' &&
+                                typeof product.stock === "number" &&
                                 product.stock <= 0;
 
                             return (
@@ -233,8 +232,8 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                                 alt={product.name}
                                                 className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                                                     isOutOfStock
-                                                        ? 'opacity-60'
-                                                        : ''
+                                                        ? "opacity-60"
+                                                        : ""
                                                 }`}
                                             />
 
@@ -244,7 +243,7 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                                         ? `-${product.discountPercentage}%`
                                                         : product.originalPrice
                                                           ? `Hemat ${formatRupiah(product.originalPrice - product.price)}`
-                                                          : 'SALE'}
+                                                          : "SALE"}
                                                 </Badge>
                                             )}
 
@@ -301,16 +300,24 @@ export default function WishlistPage({ products = [] }: WishlistPageProps) {
                                             <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                 <div>
                                                     <div className="text-base font-extrabold text-foreground">
-                                                        {formatRupiah(
+                                                        {formatPriceRange(
+                                                            product.minPrice,
+                                                            product.maxPrice,
                                                             product.price,
                                                         )}
                                                     </div>
-                                                    {product.originalPrice &&
-                                                        product.originalPrice >
-                                                            product.price && (
+                                                    {product.isOnSale &&
+                                                        product.originalMinPrice &&
+                                                        product.originalMinPrice >
+                                                            (product.minPrice ??
+                                                                product.price) && (
                                                             <div className="text-xs text-muted-foreground line-through">
-                                                                {formatRupiah(
-                                                                    product.originalPrice,
+                                                                {formatPriceRange(
+                                                                    product.originalMinPrice,
+                                                                    product.originalMaxPrice ??
+                                                                        product.originalMinPrice,
+                                                                    product.originalPrice ??
+                                                                        0,
                                                                 )}
                                                             </div>
                                                         )}

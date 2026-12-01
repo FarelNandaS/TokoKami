@@ -20,6 +20,101 @@ use Inertia\Inertia;
 
 class MainController extends Controller
 {
+    //Helper
+    private function formatedProductCard(Product $product, $activeSales): array
+    {
+        $coverImage = $product->images->first();
+        $salesForProduct = $activeSales->get($product->id, collect());
+        $hasVariants = $product->variants->count() > 0;
+
+        $productLevelSale = $salesForProduct->firstWhere('product_variant_id', null);
+        $variantSalesMap = $salesForProduct->whereNotNull('product_variant_id')->keyBy('product_variant_id');
+
+        $resolveEffectivePrice = function (int $normalPrice, ?ProductSale $sale): array {
+            if ($sale && (int) $sale->sale_price < $normalPrice) {
+                $salePrice = (int) $sale->sale_price;
+                $percent = $sale->discount_percentage !== null
+                    ? (int) round((float) $sale->discount_percentage)
+                    : ($normalPrice > 0
+                        ? (int) round((($normalPrice - $salePrice) / $normalPrice) * 100)
+                        : 0);
+
+                return [
+                    'price' => $salePrice,
+                    'original_price' => $normalPrice,
+                    'percent' => max(0, $percent),
+                    'is_on_sale' => true,
+                ];
+            }
+
+            return [
+                'price' => $normalPrice,
+                'original_price' => null,
+                'percent' => 0,
+                'is_on_sale' => false,
+            ];
+        };
+
+        if ($hasVariants) {
+            $variantPrices = $product->variants->map(function ($variant) use ($product, $variantSalesMap, $productLevelSale, $resolveEffectivePrice) {
+                $normalPrice = (int) ($variant->price ?? $product->price ?? 0);
+                $matchedSale = $variantSalesMap->get($variant->id) ?? $productLevelSale;
+
+                return $resolveEffectivePrice($normalPrice, $matchedSale);
+            });
+
+            $minPrice = (int) $variantPrices->min('price');
+            $maxPrice = (int) $variantPrices->max('price');
+
+            $normalPrices = $product->variants->map(fn($v) => (int) ($v->price ?? $product->price ?? 0));
+            $originalMinPrice = (int) $normalPrices->min();
+            $originalMaxPrice = (int) $normalPrices->max();
+
+            $isOnSale = $variantPrices->contains('is_on_sale', true);
+            $maxPercent = (int) $variantPrices->max('percent');
+
+            $displayPrice = $minPrice;
+            $originalPrice = $isOnSale && $originalMinPrice > $minPrice ? $originalMinPrice : null;
+            $discountPercentage = $isOnSale && $maxPercent > 0 ? $maxPercent : null;
+        } else {
+            $normalPrice = (int) ($product->price ?? 0);
+            $resolved = $resolveEffectivePrice($normalPrice, $productLevelSale);
+
+            $minPrice = $resolved['price'];
+            $maxPrice = $resolved['price'];
+            $originalMinPrice = $normalPrice;
+            $originalMaxPrice = $normalPrice;
+
+            $isOnSale = $resolved['is_on_sale'];
+            $displayPrice = $resolved['price'];
+            $originalPrice = $resolved['original_price'];
+            $discountPercentage = $resolved['percent'] > 0 ? $resolved['percent'] : null;
+        }
+
+        $totalStock = $hasVariants
+            ? (int) $product->variants->sum('stock')
+            : (int) ($product->stock ?? 0);
+
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'description' => $product->description,
+            'price' => $displayPrice,
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+            'originalPrice' => $originalPrice,
+            'originalMinPrice' => $isOnSale ? $originalMinPrice : null,
+            'originalMaxPrice' => $isOnSale ? $originalMaxPrice : null,
+            'discountPercentage' => $discountPercentage,
+            'isOnSale' => $isOnSale,
+            'stock' => $totalStock,
+            'hasVariants' => $hasVariants,
+            'variants' => $product->variants,
+            'category' => $product->categories,
+            'image' => $coverImage ? '/storage/' . $coverImage->image_path : '/images/placeholder.png',
+        ];
+    }
+
     // Controller Guest
     public function home()
     {
@@ -46,73 +141,12 @@ class MainController extends Controller
         $products = Product::with([
             'images' => function ($query) {
                 $query->where('is_primary', true);
-            }
+            },
+            'variants',
         ])->latest()->paginate(8);
 
         // Format struktur produk agar sesuai dengan yang dibaca oleh frontend home.tsx
-        $formattedProducts = collect($products->items())->map(function ($product) use ($activeSales) {
-            $coverImage = $product->images->first();
-            $category = $product->categories;
-            $salesForProduct = $activeSales->get($product->id, collect());
-
-            $displayPrice = (int) $product->price;
-            $originalPrice = null;
-            $discountPercentage = null;
-            $isOnSale = false;
-
-            if ($salesForProduct->isNotEmpty()) {
-                $bestSale = $salesForProduct
-                    ->map(function ($sale) use ($product) {
-                        $normalPrice = (int) ($sale->variant?->price ?? $product->price);
-                        $salePrice = (int) $sale->sale_price;
-
-                        $percent = $sale->discount_percentage === null
-                            ? (int) round((float) $sale->discount_percentage)
-                            : ($normalPrice > 0 && $salePrice < $normalPrice
-                                ? (int) round((($normalPrice - $salePrice) / $normalPrice) * 100)
-                                : 0);
-
-                        return [
-                            'sale' => $sale,
-                            'normal_price' => $normalPrice,
-                            'sale_price' => $salePrice,
-                            'percent' => $percent,
-                        ];
-                    })
-                    ->filter(fn($item) => $item['sale_price'] < $item['normal_price'])
-                    ->sortBy('sale_price')
-                    ->first();
-
-                if ($bestSale) {
-                    $isOnSale = true;
-                    $displayPrice = $bestSale['sale_price'];
-                    $originalPrice = $bestSale['normal_price'];
-                    $discountPercentage = $bestSale['percent'] > 0 ? $bestSale['percent'] : null;
-                }
-            }
-
-            $totalStock = $product->variants->count() > 0
-                ? $product->variants->sum('stock')
-                : ($product->stock ?? 0);
-
-            $hasVariants = $product->variants->count() > 0
-                ? true
-                : false;
-
-            return [
-                'id' => $product->id,
-                'name' => $product->name,
-                'description' => $product->description,
-                'price' => $displayPrice,
-                'image' => $coverImage ? '/storage/' . $coverImage->image_path : '/images/placeholder.png',
-                'originalPrice' => $originalPrice,
-                'discountPercentage' => $discountPercentage,
-                'isOnSale' => $isOnSale,
-                'stock' => $totalStock,
-                'hasVariants' => $hasVariants,
-                'category' => $category,
-            ];
-        });
+        $formattedProducts = collect($products->items())->map(fn ($product) => $this->formatedProductCard($product, $activeSales));
 
         $promoProducts = $formattedProducts->where('isOnSale', true)->values();
 
@@ -312,67 +346,7 @@ class MainController extends Controller
 
         $products = $productsQuery->get();
 
-        $formattedProducts = $products->map(function ($product) use ($activeSales) {
-            $coverImage = $product->images->first();
-            $salesForProduct = $activeSales->get($product->id, collect());
-
-            $displayPrice = (int) $product->price;
-            $originalPrice = null;
-            $discountPercentage = null;
-            $isOnSale = false;
-
-            if ($salesForProduct->isNotEmpty()) {
-                $bestSale = $salesForProduct
-                    ->map(function ($sale) use ($product) {
-                        $normalPrice = (int) ($sale->variant?->price ?? $product->price);
-                        $salePrice = (int) $sale->sale_price;
-
-                        $percent = $sale->discount_percentage !== null
-                            ? (int) round((float) $sale->discount_percentage)
-                            : ($normalPrice > 0 && $salePrice < $normalPrice
-                                ? (int) round((($normalPrice - $salePrice) / $normalPrice) * 100)
-                                : 0);
-
-                        return [
-                            'normal_price' => $normalPrice,
-                            'sale_price' => $salePrice,
-                            'percent' => $percent,
-                        ];
-                    })
-                    ->filter(fn($item) => $item['sale_price'] < $item['normal_price'])
-                    ->sortBy('sale_price')
-                    ->first();
-
-                if ($bestSale) {
-                    $isOnSale = true;
-                    $displayPrice = $bestSale['sale_price'];
-                    $originalPrice = $bestSale['normal_price'];
-                    $discountPercentage = $bestSale['percent'] > 0 ? $bestSale['percent'] : null;
-                }
-            }
-
-            $totalStock = $product->variants->count() > 0
-                ? $product->variants->sum('stock')
-                : ($product->stock ?? 0);
-
-            $hasVariants = $product->variants->count() > 0
-                ? true
-                : false;
-
-            return [
-                'id' => $product->id,
-                'name' => $product->name,
-                'description' => $product->description,
-                'price' => $displayPrice,
-                'image' => $coverImage ? '/storage/' . $coverImage->image_path : '/images/placeholder.png',
-                'originalPrice' => $originalPrice,
-                'discountPercentage' => $discountPercentage,
-                'isOnSale' => $isOnSale,
-                'stock' => $totalStock,
-                'hasVariants' => $hasVariants,
-                'category' => $product->categories,
-            ];
-        });
+        $formattedProducts = $products->map(fn ($product) => $this->formatedProductCard($product, $activeSales));
 
         $categories = Category::orderBy('name')->get();
 
@@ -404,67 +378,7 @@ class MainController extends Controller
             'variants',
         ])->latest()->get();
 
-        $promoProducts = $products->map(function ($product) use ($activeSales) {
-            $coverImage = $product->images->first();
-            $salesForProduct = $activeSales->get($product->id, collect());
-
-            $displayPrice = (int) $product->price;
-            $originalPrice = null;
-            $discountPercentage = null;
-            $isOnSale = false;
-
-            if ($salesForProduct->isNotEmpty()) {
-                $bestSale = $salesForProduct
-                    ->map(function ($sale) use ($product) {
-                        $normalPrice = (int) ($sale->variant?->price ?? $product->price);
-                        $salePrice = (int) $sale->sale_price;
-
-                        $percent = $sale->discount_percentage !== null
-                            ? (int) round((float) $sale->discount_percentage)
-                            : ($normalPrice > 0 && $salePrice < $normalPrice
-                                ? (int) round((($normalPrice - $salePrice) / $normalPrice) * 100)
-                                : 0);
-
-                        return [
-                            'normal_price' => $normalPrice,
-                            'sale_price' => $salePrice,
-                            'percent' => $percent,
-                        ];
-                    })
-                    ->filter(fn($item) => $item['sale_price'] < $item['normal_price'])
-                    ->sortBy('sale_price')
-                    ->first();
-
-                if ($bestSale) {
-                    $isOnSale = true;
-                    $displayPrice = $bestSale['sale_price'];
-                    $originalPrice = $bestSale['normal_price'];
-                    $discountPercentage = $bestSale['percent'] > 0 ? $bestSale['percent'] : null;
-                }
-            }
-
-            $totalStock = $product->variants->count() > 0
-                ? $product->variants->sum('stock')
-                : ($product->stock ?? 0);
-
-            $hasVariants = $product->variants->count() > 0
-                ? true
-                : false;
-
-            return [
-                'id' => $product->id,
-                'name' => $product->name,
-                'description' => $product->description,
-                'price' => $displayPrice,
-                'image' => $coverImage ? '/storage/' . $coverImage->image_path : '/images/placeholder.png',
-                'originalPrice' => $originalPrice,
-                'discountPercentage' => $discountPercentage,
-                'isOnSale' => $isOnSale,
-                'stock' => $totalStock,
-                'hasVariants' => $hasVariants,
-                'category' => $product->categories,
-            ];
-        })->filter(fn($item) => $item['isOnSale'])->values();
+        $promoProducts = $products->map(fn ($product) => $this->formatedProductCard($product, $activeSales))->filter(fn($item) => $item['isOnSale'])->values();
 
         $categories = Category::orderBy('name')->get();
 
@@ -518,67 +432,7 @@ class MainController extends Controller
         $formattedProducts = $ids
             ->map(fn($id) => $productsById->get($id))
             ->filter()
-            ->map(function ($product) use ($activeSales) {
-                $coverImage = $product->images->first();
-                $salesForProduct = $activeSales->get($product->id, collect());
-
-                $displayPrice = (int) $product->price;
-                $originalPrice = null;
-                $discountPercentage = null;
-                $isOnSale = false;
-
-                if ($salesForProduct->isNotEmpty()) {
-                    $bestSale = $salesForProduct
-                        ->map(function ($sale) use ($product) {
-                            $normalPrice = (int) ($sale->variant?->price ?? $product->price);
-                            $salePrice = (int) $sale->sale_price;
-
-                            $percent = $sale->discount_percentage !== null
-                                ? (int) round((float) $sale->discount_percentage)
-                                : ($normalPrice > 0 && $salePrice < $normalPrice
-                                    ? (int) round((($normalPrice - $salePrice) / $normalPrice) * 100)
-                                    : 0);
-
-                            return [
-                                'normal_price' => $normalPrice,
-                                'sale_price' => $salePrice,
-                                'percent' => $percent,
-                            ];
-                        })
-                        ->filter(fn($item) => $item['sale_price'] < $item['normal_price'])
-                        ->sortBy('sale_price')
-                        ->first();
-
-                    if ($bestSale) {
-                        $isOnSale = true;
-                        $displayPrice = $bestSale['sale_price'];
-                        $originalPrice = $bestSale['normal_price'];
-                        $discountPercentage = $bestSale['percent'] > 0 ? $bestSale['percent'] : null;
-                    }
-                }
-
-                $totalStock = $product->variants->count() > 0
-                    ? $product->variants->sum('stock')
-                    : ($product->stock ?? 0);
-
-                $hasVariants = $product->variants->count() > 0
-                    ? true
-                    : false;
-
-                return [
-                    'id' => $product->id,
-                    'name' => $product->name,
-                    'description' => $product->description,
-                    'price' => $displayPrice,
-                    'image' => $coverImage ? '/storage/' . $coverImage->image_path : '/images/placeholder.png',
-                    'originalPrice' => $originalPrice,
-                    'discountPercentage' => $discountPercentage,
-                    'isOnSale' => $isOnSale,
-                    'stock' => (int) $totalStock,
-                    'hasVariants' => $hasVariants,
-                    'category' => $product->categories,
-                ];
-            })
+            ->map(fn ($product) => $this->formatedProductCard($product, $activeSales))
             ->values();
 
         return Inertia::render('wishlist', [

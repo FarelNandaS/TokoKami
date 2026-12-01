@@ -23,6 +23,8 @@ import {
 import { productDetail } from '@/routes';
 import { useWishlist } from '@/hooks/use-whislist';
 import { useCart } from '@/hooks/use-cart';
+import { productVariant } from '@/lib/datatable-colums/product-management';
+import { formatPriceRange, formatRupiah } from '@/lib/utils';
 
 interface Category {
     id: number;
@@ -33,16 +35,20 @@ interface Category {
 interface CatalogProductItem {
     id: number;
     name: string;
-    description?: string | null;
+    description: string;
     price: number;
+    minPrice?: number;
+    maxPrice?: number;
     image: string;
     originalPrice?: number | null;
+    originalMinPrice?: number | null;
+    originalMaxPrice?: number | null;
     discountPercentage?: number | null;
     isOnSale?: boolean;
     stock?: number;
     hasVariants: boolean;
+    variants?: productVariant[];
     category: Category[];
-    created_at?: string;
 }
 
 interface ProductsPageProps {
@@ -68,14 +74,6 @@ export default function ProductsCatalog({
 
     const { isWishlisted, toggleWishlist } = useWishlist();
     const { addItem } = useCart();
-
-    const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
 
     // Kumpulkan daftar kategori unik jika props categories tidak dikirim terpisah
     const categoryOptions = useMemo(() => {
@@ -439,16 +437,24 @@ export default function ProductsCatalog({
                                                 <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
                                                     <div>
                                                         <div className="text-base font-extrabold text-foreground">
-                                                            {formatRupiah(
+                                                            {formatPriceRange(
+                                                                product.minPrice,
+                                                                product.maxPrice,
                                                                 product.price,
                                                             )}
                                                         </div>
-                                                        {product.originalPrice &&
-                                                            product.originalPrice >
-                                                                product.price && (
+                                                        {product.isOnSale &&
+                                                            product.originalMinPrice &&
+                                                            product.originalMinPrice >
+                                                                (product.minPrice ??
+                                                                    product.price) && (
                                                                 <div className="text-xs text-muted-foreground line-through">
-                                                                    {formatRupiah(
-                                                                        product.originalPrice,
+                                                                    {formatPriceRange(
+                                                                        product.originalMinPrice,
+                                                                        product.originalMaxPrice ??
+                                                                            product.originalMinPrice,
+                                                                        product.originalPrice ??
+                                                                            0,
                                                                     )}
                                                                 </div>
                                                             )}
