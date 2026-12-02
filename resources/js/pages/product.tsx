@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { ShoppingBag, Star, Plus, Minus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Category } from '@/lib/datatable-colums/category-management';
 import { useCart } from '@/hooks/use-cart';
+import { checkout } from '@/routes';
+import { formatRupiah } from '@/lib/utils';
 
 interface ProductImage {
     id: number;
@@ -109,13 +111,26 @@ export default function Product({ product }: ProductProps) {
         }
     };
 
-    const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
+    const isVariantSelectionRequired = product.attributes.length > 0;
+    const canBuyNow =
+        activeStock > 0 && (!isVariantSelectionRequired || Boolean(matchedVariant));
+
+    const handleBuyNow = () => {
+        if (!canBuyNow) return;
+
+        const safeQty = Math.min(Math.max(1, quantity), activeStock);
+        const payload = [
+            {
+                productId: product.id,
+                variantId: matchedVariant?.id ?? null,
+                quantity: safeQty,
+            }
+        ]
+
+        router.get(checkout(), {
+            items: JSON.stringify(payload),
+        });
+    }
 
     // DUMMY DATA UNTUK ULASAN (Belum dibuat di database)
     const dummyReviews = [
@@ -336,10 +351,13 @@ export default function Product({ product }: ProductProps) {
                                         Masukkan Keranjang
                                     </Button>
                                     <Button
+                                        type='button'
+                                        disabled={!canBuyNow}
+                                        onClick={handleBuyNow}
                                         size="lg"
                                         className="flex-1 gap-2 rounded-2xl py-6 font-bold shadow-lg shadow-primary/25"
                                     >
-                                        Beli Sekarang
+                                        {activeStock > 0 ? 'Beli Sekarang' : 'Stok Habis'}
                                     </Button>
                                 </div>
                             </div>

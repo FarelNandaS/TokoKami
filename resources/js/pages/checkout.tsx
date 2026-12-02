@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { formatRupiah } from '@/lib/utils';
 
 interface CheckoutItem {
     productId: number;
@@ -57,7 +58,16 @@ export default function CheckoutPage({
 
     const lastSyncedRef = useRef<string>('');
 
+    const hasQuaryItems = useMemo(() => {
+        if (typeof window === 'undefined') return false;
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get('items');
+        return Boolean(raw && raw.trim() !== '' && raw.trim() !== '[]');
+    }, [])
+
     useEffect(() => {
+        if (hasQuaryItems) return;
+
         const serialized = JSON.stringify(localItems);
         if (localItems.length === 0 || serialized === lastSyncedRef.current) {
             return;
@@ -74,17 +84,13 @@ export default function CheckoutPage({
                 only: ['checkoutItems', 'shippingCost'],
             },
         );
-    }, [localItems]);
-
-    const formatRupiah = (amount: number) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
+    }, [localItems, hasQuaryItems]);
 
     const itemsToRender = useMemo(() => {
+        if (hasQuaryItems) {
+            return checkoutItems;
+        }
+
         return localItems
             .map((local) => {
                 const server = checkoutItems.find(
@@ -99,7 +105,7 @@ export default function CheckoutPage({
                 };
             })
             .filter((item): item is NonNullable<typeof item> => item !== null);
-    }, [localItems, checkoutItems]);
+    }, [hasQuaryItems, localItems, checkoutItems]);
 
     const totals = useMemo(() => {
         const subtotal = itemsToRender.reduce(
@@ -143,7 +149,7 @@ export default function CheckoutPage({
             },
             {
                 onSuccess: () => {
-                    clearCart();
+                    if (!hasQuaryItems) clearCart();
                 },
                 onFinish: () => {
                     setSubmitting(false);
