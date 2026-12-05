@@ -741,6 +741,24 @@ class MainController extends Controller
         ]);
     }
 
+    public function paymentFinish(Request $request)
+    {
+        $orderId = (string) $request->query('order_id');
+        $statusCode = (int) $request->query('status_code');
+
+        $order = Order::where('order_code', $orderId)->first();
+
+        if ($statusCode !== 200) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Gagal melakukan pembayaran']);
+        
+            return redirect('/');
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Berhasil melakukan pembayaran']);
+
+        return redirect('/order/track/' . $order->tracking_token);
+    }
+
     public function track($token, PaymentGatewayService $paymentGateway)
     {
         $order = Order::with('items')

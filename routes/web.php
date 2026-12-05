@@ -17,6 +17,7 @@ Route::get('/wishlist', [MainController::class, 'wishlist'])->name('wishlish');
 Route::get('/cart', [MainController::class, 'cart'])->name('cart');
 Route::get('/checkout', [MainController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [OrderController::class, 'order'])->name('order');
+Route::get('/payment/finish', [MainController::class, 'paymentFinish'])->name('payment-finish');
 Route::get('/order/track/{token}', [MainController::class, 'track'])->name('order-track');
 Route::post('/order/track/{token}/mock-pay', [OrderController::class, 'mockSimulate'])->name('order-track.mock-pay');
 
