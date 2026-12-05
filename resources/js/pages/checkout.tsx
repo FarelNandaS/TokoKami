@@ -514,7 +514,7 @@ export default function CheckoutPage({
                                         type="submit"
                                         size="lg"
                                         disabled={submitting || hasStockIssue}
-                                        className="w-full rounded-2xl py-6 font-bold shadow-lg shadow-primary/20"
+                                        className="w-full rounded-2xl py-6 font-bold shadow-lg shadow-primary/20 cursor-pointer"
                                     >
                                         {submitting
                                             ? 'Memproses Pesanan...'

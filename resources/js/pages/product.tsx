@@ -345,7 +345,7 @@ export default function Product({ product }: ProductProps) {
                                             )
                                         }
                                         size="lg"
-                                        className="flex-1 gap-2 rounded-2xl bg-secondary py-6 font-bold text-secondary-foreground hover:bg-secondary/80"
+                                        className="flex-1 gap-2 rounded-2xl bg-secondary py-6 font-bold text-secondary-foreground hover:bg-secondary/80 cursor-pointer"
                                     >
                                         <ShoppingBag className="h-5 w-5" />{' '}
                                         Masukkan Keranjang
@@ -355,7 +355,7 @@ export default function Product({ product }: ProductProps) {
                                         disabled={!canBuyNow}
                                         onClick={handleBuyNow}
                                         size="lg"
-                                        className="flex-1 gap-2 rounded-2xl py-6 font-bold shadow-lg shadow-primary/25"
+                                        className="flex-1 gap-2 rounded-2xl py-6 font-bold shadow-lg shadow-primary/25 cursor-pointer"
                                     >
                                         {activeStock > 0 ? 'Beli Sekarang' : 'Stok Habis'}
                                     </Button>
