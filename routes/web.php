@@ -20,10 +20,6 @@ Route::post('/checkout', [OrderController::class, 'order'])->name('order');
 Route::get('/order/track/{token}', [MainController::class, 'track'])->name('order-track');
 Route::post('/order/track/{token}/mock-pay', [OrderController::class, 'mockSimulate'])->name('order-track.mock-pay');
 
-Route::prefix('api')->middleware(['api', 'throttle:60,1'])->group(function () {
-    Route::post('/webhooks/payment', [OrderController::class, 'webhook'])->name('webhooks.payment');
-});
-
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function () {
     //dashboar routes
     Route::get('/', [MainController::class, 'dashboard'])->name('admin');

@@ -202,7 +202,7 @@ export default function StorefrontLayout({
                     </div>
 
                     <div className="pt-8 text-center text-xs text-muted-foreground">
-                        © {new Date().getFullYear()} TokoKami. All rights
+                        © 2026 TokoKami. All rights
                         reserved.
                     </div>
                 </div>

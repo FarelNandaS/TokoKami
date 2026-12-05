@@ -56,14 +56,14 @@ class MidtransPaymentDriver implements PaymentGatewayDriver
 
     public function parseWebhook(Request $request): WebhookOutcome
     {
-        $serverKey = (string) config('payment.midtrans.server_key');
+        $secretKey = (string) env('MIDTRANS_SECRET_KEY');
         $orderCode = (string) $request->input('order_id');
         $statusCode = (string) $request->input('status_code');
         $grossAmount = (string) $request->input('gross_amount');
         $signatureKey = (string) $request->input('signature_key');
 
-        $expectedSignature = hash('sha512', $orderCode . $statusCode . $grossAmount . $serverKey);
-        if ($serverKey === '' || !hash_equals($expectedSignature, $signatureKey)) {
+        $expectedSignature = hash('sha512', $orderCode . $statusCode . $grossAmount . $secretKey);
+        if ($secretKey === '' || !hash_equals($expectedSignature, $signatureKey)) {
             throw new AccessDeniedHttpException('Signature Midtrans tidak valid.');
         }
 
