@@ -22,20 +22,74 @@ class MidtransPaymentDriver implements PaymentGatewayDriver
         }
 
         $snapUrl = (string) config('payment.midtrans.snap_url');
+        $order->loadMissing('items');
 
-        $response = Http::withBasicAuth($serverKey, '')
-            ->acceptJson()
-            ->post($snapUrl, [
-                'transaction_details' => [
-                    'order_id' => $order->order_code,
-                    'gross_amount' => (int) $order->total_amount,
-                ],
-                'customer_details' => [
+        $itemDetails = [];
+        $calculatedGrossAmount = 0;
+
+        foreach ($order->items as $item) {
+            $unitPrice = (int) $item->unit_price;
+            $qty = (int) $item->quantity;
+
+            if ($qty <= 0) {
+                continue;
+            }
+
+            $label = $item->variant_label
+                ? "{$item->product_name} ({$item->variant_label})"
+                : (string) $item->product_name;
+
+            $itemDetails[] = [
+                'id' => $item->product_variant_id
+                    ? "VAR-{$item->product_variant_id}"
+                    : "PROD-{$item->product_id}",
+                'price' => $unitPrice,
+                'quantity' => $qty,
+                'name' => mb_substr($label, 0, 50),
+            ];
+
+            $calculatedGrossAmount += $unitPrice * $qty;
+        }
+
+        $shippingCost = (int) ($order->shipping_cost ?? 0);
+        if ($shippingCost > 0) {
+            $itemDetails[] = [
+                'id' => 'SHIPPING',
+                'price' => $shippingCost,
+                'quantity' => 1,
+                'name' => 'Ongkos Kirim',
+            ];
+            $calculatedGrossAmount += $shippingCost;
+        }
+
+        $grossAmount = !empty($itemDetails)
+            ? $calculatedGrossAmount
+            : (int) $order->total_amount;
+
+        $payload = [
+            'transaction_details' => [
+                'order_id' => $order->order_code,
+                'gross_amount' => $grossAmount,
+            ],
+            'item_details' => $itemDetails,
+            'customer_details' => [
+                'first_name' => $order->customer_name,
+                'email' => $order->customer_email,
+                'phone' => $order->customer_phone,
+                'shipping_address' => [
                     'first_name' => $order->customer_name,
                     'email' => $order->customer_email,
                     'phone' => $order->customer_phone,
+                    'address' => mb_substr((string) $order->shipping_address, 0, 200),
+                    'city' => mb_substr((string) $order->shipping_city, 0, 100),
+                    'postal_code' => (string) ($order->shipping_postal_code ?? ''),
                 ],
-            ]);
+            ],
+        ];
+
+        $response = Http::withBasicAuth($serverKey, '')
+            ->acceptJson()
+            ->post($snapUrl, $payload);
 
         if ($response->failed()) {
             throw new RuntimeException('Gagal membuat transaksi Midtrans: ' . $response->body());
