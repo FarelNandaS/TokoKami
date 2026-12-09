@@ -52,8 +52,6 @@ export default function CheckoutPage({
     const [shippingCity, setShippingCity] = useState('');
     const [shippingPostalCode, setShippingPostalCode] = useState('');
     const [notes, setNotes] = useState('');
-    const [paymentMethod, setPaymentMethod] =
-        useState<PaymentMethod>('bank_transfer');
     const [submitting, setSubmitting] = useState(false);
 
     const lastSyncedRef = useRef<string>('');
@@ -140,7 +138,6 @@ export default function CheckoutPage({
                 shipping_city: shippingCity,
                 shipping_postal_code: shippingPostalCode,
                 notes,
-                payment_method: paymentMethod,
                 items: itemsToRender.map((i) => ({
                     productId: i.productId,
                     variantId: i.variantId,
@@ -364,61 +361,6 @@ export default function CheckoutPage({
                                             }
                                             placeholder="Pesan untuk penjual / kurir..."
                                         />
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="rounded-2xl border-border bg-card shadow-sm">
-                                <CardContent className="space-y-4 p-6">
-                                    <h2 className="text-base font-black tracking-tight">
-                                        Metode Pembayaran
-                                    </h2>
-
-                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                        {[
-                                            {
-                                                id: 'bank_transfer' as const,
-                                                label: 'Transfer Bank',
-                                                desc: 'BCA / Mandiri / BRI',
-                                                Icon: CreditCard,
-                                            },
-                                            {
-                                                id: 'qris' as const,
-                                                label: 'QRIS',
-                                                desc: 'E-Wallet & M-Banking',
-                                                Icon: QrCode,
-                                            },
-                                            {
-                                                id: 'cod' as const,
-                                                label: 'COD',
-                                                desc: 'Bayar di tempat',
-                                                Icon: Banknote,
-                                            },
-                                        ].map(({ id, label, desc, Icon }) => {
-                                            const active = paymentMethod === id;
-                                            return (
-                                                <button
-                                                    key={id}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setPaymentMethod(id)
-                                                    }
-                                                    className={`space-y-1 rounded-2xl border p-3.5 text-left transition-all ${
-                                                        active
-                                                            ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                                                            : 'border-border hover:border-primary/40'
-                                                    }`}
-                                                >
-                                                    <Icon className="h-4 w-4 text-primary" />
-                                                    <div className="text-xs font-bold">
-                                                        {label}
-                                                    </div>
-                                                    <div className="text-[11px] text-muted-foreground">
-                                                        {desc}
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
                                     </div>
                                 </CardContent>
                             </Card>

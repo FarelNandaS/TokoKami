@@ -43,6 +43,7 @@ class MockPaymentDriver implements PaymentGatewayDriver
             orderCode: $orderCode,
             outcome: $outcome,
             transactionId: $request->input('transaction_id', 'MOCK-TX-' . strtoupper(Str::random(8))),
+            paymentMathod: 'mock',
         );
     }
 }

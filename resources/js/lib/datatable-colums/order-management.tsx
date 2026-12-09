@@ -1,18 +1,19 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { createColumnHelper } from '@tanstack/react-table';
-import { useForm } from '@inertiajs/react';
-import { Eye, Truck, XCircle } from 'lucide-react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { createColumnHelper } from "@tanstack/react-table";
+import { useForm } from "@inertiajs/react";
+import { Eye, Truck, XCircle } from "lucide-react";
+import { toast } from "sonner";
 
-import { DataTableFeatures } from '../data-table-features';
-import { Modal } from '@/components/modal';
-import { ConfirmationAlert } from '@/components/confirmationAlert';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { DataTableFeatures } from "../data-table-features";
+import { Modal } from "@/components/modal";
+import { ConfirmationAlert } from "@/components/confirmationAlert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { formatRupiah } from "@/lib/utils";
 
 export interface AdminOrderItem {
     id: number;
@@ -51,24 +52,24 @@ export interface AdminOrderRecord {
     items: AdminOrderItem[];
 }
 
-const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-    }).format(amount);
-};
-
 function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
     const [isOpen, setIsOpen] = useState(false);
 
-    const { data, setData, patch, reset, errors, clearErrors, processing } =
-        useForm({
-            order_status: order.order_status,
-            courier_name: order.courier_name || '',
-            tracking_number: order.tracking_number || '',
-            admin_notes: order.admin_notes || '',
-        });
+    const {
+        data,
+        setData,
+        transform,
+        patch,
+        reset,
+        errors,
+        clearErrors,
+        processing,
+    } = useForm({
+        order_status: order.order_status,
+        courier_name: order.courier_name || "",
+        tracking_number: order.tracking_number || "",
+        admin_notes: order.admin_notes || "",
+    });
 
     const handleOpenChange = (open: boolean) => {
         setIsOpen(open);
@@ -78,34 +79,37 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
         } else {
             setData({
                 order_status: order.order_status,
-                courier_name: order.courier_name || '',
-                tracking_number: order.tracking_number || '',
-                admin_notes: order.admin_notes || '',
+                courier_name: order.courier_name || "",
+                tracking_number: order.tracking_number || "",
+                admin_notes: order.admin_notes || "",
             });
         }
     };
 
     const handleOrderStatus = (
         nextStatus:
-            | 'pending'
-            | 'confirmed'
-            | 'processing'
-            | 'shipped'
-            | 'delivered'
-            | 'cancelled',
+            | "pending"
+            | "confirmed"
+            | "processing"
+            | "shipped"
+            | "delivered"
+            | "cancelled",
     ) => {
-        data.order_status = nextStatus;
+        transform((currentData) => ({
+            ...currentData,
+            order_status: nextStatus,
+        }));
 
         patch(`/admin/orders/${order.id}/status`, {
             preserveScroll: true,
             onSuccess: () => {
-                if (nextStatus === 'delivered' || nextStatus === 'cancelled') {
+                if (nextStatus === "delivered" || nextStatus === "cancelled") {
                     setIsOpen(false);
                 }
                 toast.success(`Status pesanan diubah menjadi ${nextStatus}.`);
             },
             onError: () => {
-                toast.error('Gagal memperbarui status pesanan.');
+                toast.error("Gagal memperbarui status pesanan.");
             },
         });
     };
@@ -137,8 +141,8 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             {order.customer_phone} • {order.customer_email}
                         </div>
                         <p className="mt-1 text-muted-foreground">
-                            {order.shipping_address}, {order.shipping_city}{' '}
-                            {order.shipping_postal_code || ''}
+                            {order.shipping_address}, {order.shipping_city}{" "}
+                            {order.shipping_postal_code || ""}
                         </p>
                         {order.notes && (
                             <p className="mt-1 text-muted-foreground italic">
@@ -174,12 +178,12 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                     </span>
                                     {item.variant_label && (
                                         <span className="text-muted-foreground">
-                                            {' '}
+                                            {" "}
                                             ({item.variant_label})
                                         </span>
                                     )}
                                     <span className="text-muted-foreground">
-                                        {' '}
+                                        {" "}
                                         x{item.quantity}
                                     </span>
                                 </div>
@@ -209,17 +213,18 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             ).toUpperCase()}
                             {order.payment_reference
                                 ? ` • Ref: ${order.payment_reference}`
-                                : ''}
+                                : ""}
                         </div>
                     </div>
 
                     <Badge
                         variant={
-                            order.payment_status === 'paid'
-                                ? 'default'
-                                : order.payment_status === 'expired'
-                                  ? 'destructive'
-                                  : 'outline'
+                            order.payment_status === "paid"
+                                ? "default"
+                                : order.payment_status === "expired" ||
+                                    order.payment_status === "refunded"
+                                  ? "destructive"
+                                  : "outline"
                         }
                         className="text-[10px] uppercase"
                     >
@@ -241,7 +246,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                 id={`courier-${order.id}`}
                                 value={data.courier_name}
                                 onChange={(e) =>
-                                    setData('courier_name', e.target.value)
+                                    setData("courier_name", e.target.value)
                                 }
                                 placeholder="JNE, J&T, SiCepat..."
                                 className="h-8 text-xs"
@@ -259,7 +264,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                                 id={`resi-${order.id}`}
                                 value={data.tracking_number}
                                 onChange={(e) =>
-                                    setData('tracking_number', e.target.value)
+                                    setData("tracking_number", e.target.value)
                                 }
                                 placeholder="Masukkan resi..."
                                 className="h-8 font-mono text-xs"
@@ -283,7 +288,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             id={`notes-${order.id}`}
                             value={data.admin_notes}
                             onChange={(e) =>
-                                setData('admin_notes', e.target.value)
+                                setData("admin_notes", e.target.value)
                             }
                             placeholder="Catatan untuk pembeli / internal..."
                             className="h-8 text-xs"
@@ -296,7 +301,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             size="sm"
                             variant="secondary"
                             disabled={processing}
-                            onClick={() => handleOrderStatus('processing')}
+                            onClick={() => handleOrderStatus("processing")}
                             className="h-8 cursor-pointer text-xs"
                         >
                             Proses / Kemas
@@ -306,7 +311,7 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             type="button"
                             size="sm"
                             disabled={processing}
-                            onClick={() => handleOrderStatus('shipped')}
+                            onClick={() => handleOrderStatus("shipped")}
                             className="h-8 cursor-pointer gap-1 text-xs"
                         >
                             <Truck className="h-3.5 w-3.5" />
@@ -318,15 +323,15 @@ function ManageOrderModal({ order }: { order: AdminOrderRecord }) {
                             size="sm"
                             variant="outline"
                             disabled={processing}
-                            onClick={() => handleOrderStatus('delivered')}
+                            onClick={() => handleOrderStatus("delivered")}
                             className="h-8 cursor-pointer text-xs"
                         >
                             Selesai
                         </Button>
 
-                        {order.order_status !== 'cancelled' && (
+                        {order.order_status !== "cancelled" && (
                             <ConfirmationAlert
-                                handle={() => handleOrderStatus('cancelled')}
+                                handle={() => handleOrderStatus("cancelled")}
                                 title="Batalkan Pesanan Ini?"
                                 desc="Membatalkan pesanan akan otomatis mengembalikan stok produk/varian ke inventaris."
                             >
@@ -353,22 +358,22 @@ const columnHelper = createColumnHelper<DataTableFeatures, AdminOrderRecord>();
 
 export const columns = columnHelper.columns([
     columnHelper.display({
-        id: 'no',
-        header: 'No',
+        id: "no",
+        header: "No",
         cell: ({ row, table }) => (
             <span>{table.getFilteredRowModel().rows.indexOf(row) + 1}</span>
         ),
     }),
-    columnHelper.accessor('order_code', {
-        header: 'Kode Order',
+    columnHelper.accessor("order_code", {
+        header: "Kode Order",
         cell: ({ row }) => (
             <span className="font-mono text-xs font-bold text-primary">
                 {row.original.order_code}
             </span>
         ),
     }),
-    columnHelper.accessor('customer_name', {
-        header: 'Pembeli',
+    columnHelper.accessor("customer_name", {
+        header: "Pembeli",
         cell: ({ row }) => (
             <div className="space-y-0.5">
                 <div className="text-xs font-semibold">
@@ -380,45 +385,47 @@ export const columns = columnHelper.columns([
             </div>
         ),
     }),
-    columnHelper.accessor('total_amount', {
-        header: 'Total',
+    columnHelper.accessor("total_amount", {
+        header: "Total",
         cell: ({ row }) => (
             <span className="text-xs font-extrabold">
                 {formatRupiah(row.original.total_amount)}
             </span>
         ),
     }),
-    columnHelper.accessor('payment_status', {
-        header: 'Pembayaran',
+    columnHelper.accessor("payment_status", {
+        header: "Pembayaran",
         cell: ({ row }) => (
             <div className="flex items-center gap-1.5">
                 <Badge
                     variant={
-                        row.original.payment_status === 'paid'
-                            ? 'default'
-                            : row.original.payment_status === 'expired'
-                              ? 'destructive'
-                              : 'outline'
+                        row.original.payment_status === "paid"
+                            ? "default"
+                            : row.original.payment_status === "expired" ||
+                                row.original.payment_status === "refunded"
+                              ? "destructive"
+                              : "outline"
                     }
                     className="text-[10px]"
                 >
                     {row.original.payment_status}
                 </Badge>
                 <span className="text-[10px] text-muted-foreground uppercase">
-                    {row.original.payment_gateway ||
-                        row.original.payment_method}
+                    {row.original.payment_method
+                        ? `${row.original.payment_gateway} - ${row.original.payment_method}`
+                        : row.original.payment_gateway}
                 </span>
             </div>
         ),
     }),
-    columnHelper.accessor('order_status', {
-        header: 'Status',
+    columnHelper.accessor("order_status", {
+        header: "Status",
         cell: ({ row }) => (
             <Badge
                 variant={
-                    row.original.order_status === 'cancelled'
-                        ? 'destructive'
-                        : 'secondary'
+                    row.original.order_status === "cancelled"
+                        ? "destructive"
+                        : "secondary"
                 }
                 className="text-[10px] font-bold uppercase"
             >
@@ -426,17 +433,17 @@ export const columns = columnHelper.columns([
             </Badge>
         ),
     }),
-    columnHelper.accessor('created_at', {
-        header: 'Tanggal',
+    columnHelper.accessor("created_at", {
+        header: "Tanggal",
         cell: ({ row }) => (
             <span className="text-xs text-muted-foreground">
-                {row.original.created_at || '-'}
+                {row.original.created_at || "-"}
             </span>
         ),
     }),
     columnHelper.display({
-        id: 'action',
-        header: 'Action',
+        id: "action",
+        header: "Action",
         cell: ({ row }) => <ManageOrderModal order={row.original} />,
     }),
 ]);

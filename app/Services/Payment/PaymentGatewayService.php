@@ -67,6 +67,7 @@ class PaymentGatewayService
 
             if ($parsed->outcome === 'paid') {
                 $order->update([
+                    'payment_method' => $parsed->paymentMathod,
                     'payment_status' => 'paid',
                     'order_status' => $order->order_status === 'pending' ? 'confirmed' : $order->order_status,
                     'payment_reference' => $parsed->transactionId ?? $order->payment_reference,

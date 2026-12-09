@@ -11,6 +11,7 @@ class WebhookOutcome
         public readonly string $orderCode,
         public readonly string $outcome, // 'paid' | 'failed' | 'pending'
         public readonly ?string $transactionId = null,
+        public readonly ?string $paymentMathod = null,
     ) {
         //
     }

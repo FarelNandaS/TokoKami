@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -70,7 +69,6 @@ class OrderController extends Controller
             'shipping_city' => ['required', 'string', 'max:100'],
             'shipping_postal_code' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'payment_method' => ['required', 'in:bank_transfer,qris,cod'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.productId' => ['required', 'integer', 'exists:products,id'],
             'items.*.variantId' => ['nullable', 'integer'],
@@ -191,8 +189,7 @@ class OrderController extends Controller
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shippingCost,
                 'total_amount' => $totalAmount,
-                'payment_method' => $validated['payment_method'],
-                'payment_status' => $validated['payment_method'] === 'cod' ? 'unpaid' : 'unpaid',
+                'payment_status' => 'unpaid',
                 'order_status' => 'pending',
             ]);
 
@@ -202,10 +199,6 @@ class OrderController extends Controller
 
             return $createdOrder;
         });
-
-        if ($order->payment_method === 'cod') {
-            return redirect()->route('order-track', ['token' => $order->tracking_token]);
-        }
 
         try {
             Mail::to($order->customer_email)->send(new OrderNotificationMail($order, 'created'));
@@ -275,6 +268,17 @@ class OrderController extends Controller
             $nextPaymentStatus = $order->payment_status;
             if ($newStatus === 'delivered' && $order->payment_method === 'cod' && $order->payment_status === 'unpaid') {
                 $nextPaymentStatus = 'paid';
+            } elseif ($newStatus === 'cancelled' && $previousStatus !== 'cancelled' && $order->payment_status === 'paid') {
+                // Jika sudah terbayar lalu dibatalkan, arahkan ke refunded (atau refund_pending jika dipilih)
+                if (empty($validated['payment_status']) || $validated['payment_status'] === 'paid') {
+                    $nextPaymentStatus = 'refunded';
+                }
+            }
+
+            $adminNotes = $validated['admin_notes'] ?? $order->admin_notes;
+            if ($newStatus === 'cancelled' && $previousStatus !== 'cancelled' && $order->payment_status === 'paid') {
+                $refundNote = 'Pesanan dibatalkan setelah pembayaran diterima; status pembayaran diubah menjadi ' . $nextPaymentStatus . '.';
+                $adminNotes = $adminNotes ? $adminNotes . "\n" . $refundNote : $refundNote;
             }
 
             $order->update([
@@ -313,8 +317,8 @@ class OrderController extends Controller
         return back()->with(
             'success',
             $validated['status'] === 'paid'
-                ? 'Simulasi pembayaran berhasil. Pesanan terkonfirmasi.'
-                : 'Simulasi pembayaran gagal/kedaluwarsa. Pesanan dibatalkan & stok dikembalikan.',
+            ? 'Simulasi pembayaran berhasil. Pesanan terkonfirmasi.'
+            : 'Simulasi pembayaran gagal/kedaluwarsa. Pesanan dibatalkan & stok dikembalikan.',
         );
     }
 

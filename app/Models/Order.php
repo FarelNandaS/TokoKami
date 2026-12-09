@@ -19,8 +19,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shipping_cost',
     'total_amount',
     'payment_method',
+    'payment_gateway',
+    'payment_reference',
+    'payment_token',
     'payment_status',
     'payment_proof_path',
+    'paid_at',
     'order_status',
     'courier_name',
     'tracking_number',
@@ -28,6 +32,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Order extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            'paid_at' => 'datetime',
+        ];
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);

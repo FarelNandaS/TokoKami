@@ -29,7 +29,7 @@ return new class extends Migration
             $table->unsignedBigInteger('shipping_cost')->default(0);
             $table->unsignedBigInteger('total_amount');
 
-            $table->string('payment_method'); // bank_transfer, qris, cod
+            $table->string('payment_method')->nullable(); // bank_transfer, qris, cod
             $table->string('payment_gateway')->nullable(); // mock | midtrans | manual
             $table->string('payment_reference')->nullable();
             $table->text('payment_token')->nullable();

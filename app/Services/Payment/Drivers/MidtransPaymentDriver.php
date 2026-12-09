@@ -56,7 +56,7 @@ class MidtransPaymentDriver implements PaymentGatewayDriver
 
     public function parseWebhook(Request $request): WebhookOutcome
     {
-        $secretKey = (string) env('MIDTRANS_SECRET_KEY');
+        $secretKey = (string) config('payment.midtrans.secret_key');
         $orderCode = (string) $request->input('order_id');
         $statusCode = (string) $request->input('status_code');
         $grossAmount = (string) $request->input('gross_amount');
@@ -76,10 +76,13 @@ class MidtransPaymentDriver implements PaymentGatewayDriver
 
         $outcome = $isPaid ? 'paid' : ($isFailed ? 'failed' : 'pending');
 
+        $paymentType = $request->input('payment_type');
+
         return new WebhookOutcome(
             orderCode: $orderCode,
             outcome: $outcome,
             transactionId: $request->input('transaction_id'),
+            paymentMathod: is_string($paymentType) && $paymentType !== '' ? $paymentType : null,
         );
     }
 }
